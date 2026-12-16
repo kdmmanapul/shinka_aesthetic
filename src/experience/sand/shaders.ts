@@ -5,42 +5,13 @@
  * visitor, z is up. One unit is roughly the height of the main stone.
  *
  * The raked pattern is a phase field. Every ridge is one whole step of phase,
- * so anything that bends the field (a stone, the face, a passing rake) bends
- * the lines with it.
+ * so anything that bends the field (a stone, a passing rake) bends the lines
+ * with it.
  */
 
 export const FULLSCREEN_VERT = /* glsl */ `#version 300 es
 in vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }
-`;
-
-/** Decodes the baked relief strip into a smooth half-float texture (slopeX, slopeY, height). */
-export const RELIEF_FRAG = /* glsl */ `#version 300 es
-precision highp float;
-uniform sampler2D uStrip;
-uniform vec2 uTexel;
-out vec4 outColor;
-float tile(vec2 uv, float index) {
-  uv = clamp(uv, uTexel * 1.5, 1.0 - uTexel * 1.5);
-  return texture(uStrip, vec2((uv.x + index) / 3.0, uv.y)).r;
-}
-void main() {
-  vec2 uv = gl_FragCoord.xy * uTexel;
-  uv.y = 1.0 - uv.y;
-  vec3 sum = vec3(0.0);
-  float total = 0.0;
-  for (int y = -3; y <= 3; y++) {
-    for (int x = -3; x <= 3; x++) {
-      vec2 o = vec2(float(x), float(y));
-      float w = exp(-dot(o, o) / 4.5);
-      vec2 p = uv + o * uTexel;
-      sum += w * vec3(tile(p, 0.0), tile(p, 1.0), tile(p, 2.0));
-      total += w;
-    }
-  }
-  sum /= total;
-  outColor = vec4((sum.x - 0.5) * 16.0, -(sum.y - 0.5) * 16.0, sum.z, 1.0);
-}
 `;
 
 /** One step of the rake trail: fade what is there, then press the newest stroke on top. */
@@ -93,19 +64,16 @@ uniform float uExposure;
 uniform float uDapple;
 uniform float uVignette;
 
-uniform float uSpacings[6];  // distance between ridges, per pattern
-uniform float uHeights[6];   // ridge height, per pattern
-uniform float uRelief;
+uniform float uSpacings[2];  // distance between ridges, per pattern
+uniform float uHeights[2];   // ridge height, per pattern
 uniform float uDrawn;        // 0..1, how far the opening rake has travelled
 uniform int uPatternA;
 uniform int uPatternB;
 uniform float uSweep;        // 0..1, pattern B replaces pattern A
-uniform vec4 uTouch;         // xy centre, z radius, w strength
 uniform vec4 uClear[3];      // screen-space rectangles kept smooth for type
 uniform float uClearAmount[3];
 uniform float uShade;        // how far those rectangles fall into shadow
 
-uniform sampler2D uReliefMap;
 uniform sampler2D uTrail;
 uniform vec4 uTrailWindow;
 
@@ -113,9 +81,7 @@ const vec3 STONE_A = vec3(0.0, 0.0, 0.0);
 const vec3 STONE_B = vec3(-2.35, 1.55, 0.0);
 const float RING_A = 1.95;
 const float RING_B = 0.98;
-const vec2 PLOT = vec2(0.0, 12.0);   // where the face lies
-const float PLOT_HALF = 3.35;
-const float RELIEF_HEIGHT = 1.12;
+const vec2 PLOT = vec2(0.0, 12.0);   // where the waves lie
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -149,12 +115,6 @@ float noise3(vec3 p) {
 
 /* ---------- the raked field ---------- */
 
-vec3 reliefAt(vec2 p) {
-  vec2 uv = (p - PLOT) / (2.0 * PLOT_HALF) + 0.5;
-  vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
-  return textureLod(uReliefMap, clamp(uv, 0.002, 0.998), 0.0).xyz * inside.x * inside.y;
-}
-
 /** Rounded crest, sharp furrow: what the tines of a wooden rake leave behind. */
 float ridge(float phase) {
   float t = abs(fract(phase) * 2.0 - 1.0);
@@ -179,35 +139,11 @@ float gardenSeam(vec2 p) {
   return smoothstep(0.0, 0.075, seam);
 }
 
-float torso(vec2 q) {
-  float w = 1.46 - 0.40 * exp(-pow((q.y - 0.15) / 1.15, 2.0)) + 0.26 * exp(-pow((q.y + 1.9) / 1.2, 2.0)) + 0.22 * smoothstep(1.2, 3.0, q.y);
-  float s = clamp(1.0 - pow(abs(q.x) / w, 2.0), 0.0, 1.0);
-  float body = pow(s, 0.72);
-  float midline = 0.055 * exp(-pow(q.x / 0.13, 2.0)) * smoothstep(-1.2, 0.4, q.y);
-  return (body - midline) * smoothstep(3.3, 0.6, abs(q.y));
-}
-
-/** x: phase, y: extra height that the pattern itself stands on, z: ridge strength. */
-vec3 patternField(int pattern, vec2 p) {
+/** x: phase, y: ridge strength. */
+vec2 patternField(int pattern, vec2 p) {
   vec2 q = p - PLOT;
   float spacing = uSpacings[pattern];
-  if (pattern == 0) {
-    return vec3(gardenPhase(p, spacing), 0.0, gardenSeam(p));
-  } else if (pattern == 1) {
-    float h = reliefAt(p).z * uRelief;
-    return vec3((q.y + h * 0.5) / spacing, 0.0, 1.0);
-  } else if (pattern == 2) {
-    float h = torso(q);
-    return vec3((q.y + h * 0.62) / spacing, h * 0.8, 1.0);
-  } else if (pattern == 3) {
-    float uneven = smoothstep(2.2, -3.4, q.x);
-    float wobble = (noise(q * vec2(0.85, 1.1) + 3.0) - 0.5) * 1.15 + (noise(q * 2.3 + 11.0) - 0.5) * 0.36;
-    return vec3((q.y + wobble * uneven) / spacing, 0.0, 1.0);
-  } else if (pattern == 4) {
-    float r = length(q);
-    float turns = atan(q.y, q.x) / 6.2831853;
-    return vec3(r / spacing + turns * 6.0 + log(r + 0.25) * 1.6, 0.0, 1.0);
-  }
+  if (pattern == 0) return vec2(gardenPhase(p, spacing), gardenSeam(p));
   // Seigaiha, the wave pattern Shinka already uses on its result cards.
   float R = 1.2;
   float rowHeight = R * 0.5;
@@ -217,9 +153,9 @@ vec3 patternField(int pattern, vec2 p) {
     float shift = R * mod(index, 2.0);
     vec2 centre = vec2(round((q.x - shift) / (2.0 * R)) * 2.0 * R + shift, index * rowHeight);
     float d = length(q - centre);
-    if (d < R) return vec3((R - d) / spacing, 0.0, 1.0);
+    if (d < R) return vec2((R - d) / spacing, 1.0);
   }
-  return vec3(0.0);
+  return vec2(0.0);
 }
 
 float sweepMask(vec2 p) {
@@ -229,21 +165,16 @@ float sweepMask(vec2 p) {
 
 float gRaked;     // 0..1 at this pixel, after clearing and anti-aliasing
 
-/** Height of the sand above the plane, without the baked relief. */
+/** Height of the sand above the plane. */
 float sandHeight(vec2 p) {
-  vec3 f = patternField(uPatternA, p);
+  vec2 f = patternField(uPatternA, p);
   float tall = uHeights[uPatternA];
-  float h = ridge(f.x) * tall * f.z * gRaked + f.y;
+  float h = ridge(f.x) * tall * f.y * gRaked;
   if (uSweep > 0.001) {
-    vec3 g = patternField(uPatternB, p);
+    vec2 g = patternField(uPatternB, p);
     float m = sweepMask(p);
-    h = mix(h, ridge(g.x) * uHeights[uPatternB] * g.z * gRaked + g.y, m);
+    h = mix(h, ridge(g.x) * uHeights[uPatternB] * g.y * gRaked, m);
     tall = mix(tall, uHeights[uPatternB], m);
-  }
-  if (uTouch.w > 0.001) {
-    float d = length(p - uTouch.xy);
-    float inside = smoothstep(uTouch.z, uTouch.z - 0.07, d) * uTouch.w;
-    h = mix(h, ridge((uTouch.z - d) / (uSpacings[uPatternA] * 1.25)) * tall * 1.5, inside);
   }
   vec2 uv = (p - uTrailWindow.xy) / (2.0 * uTrailWindow.zw) + 0.5;
   if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
@@ -393,32 +324,6 @@ void main() {
   vec3 hit = ro + rd * min(tPlane, 60.0);
   vec2 p = hit.xy;
 
-  /* The face has real height, so march its relief instead of painting it on. */
-  float reliefOn = 0.0;
-  if (uRelief > 0.001) {
-    if (uPatternA == 1) reliefOn = 1.0 - (uSweep > 0.001 ? sweepMask(p) : 0.0);
-    if (uPatternB == 1 && uSweep > 0.001) reliefOn = max(reliefOn, sweepMask(p));
-    reliefOn *= uRelief;
-  }
-  float groundZ = 0.0;
-  vec3 relief = vec3(0.0);
-  if (reliefOn > 0.001 && abs(p.x - PLOT.x) < PLOT_HALF + 1.2 && abs(p.y - PLOT.y) < PLOT_HALF + 1.6) {
-    float top = RELIEF_HEIGHT * reliefOn;
-    vec3 entry = ro + rd * ((top - ro.z) / rd.z);
-    vec3 stride = (hit - entry) / 14.0;
-    vec3 q = entry;
-    float before = top;
-    for (int i = 0; i < 14; i++) {
-      float gap = q.z - reliefAt(q.xy).z * top;
-      if (gap < 0.0) { q -= stride * (gap / (gap - before)); break; }
-      before = gap;
-      q += stride;
-    }
-    p = q.xy;
-    relief = reliefAt(p);
-    groundZ = relief.z * top;
-  }
-
   /* Fade the ridges out before they alias, and wherever type needs calm ground. */
   float footprint = length(vec2(length(dFdx(p)), length(dFdy(p))));
   float spacing = uSweep > 0.001 ? mix(uSpacings[uPatternA], uSpacings[uPatternB], sweepMask(p)) : uSpacings[uPatternA];
@@ -458,7 +363,6 @@ void main() {
     else if (i == 2) slope.y = (h - h0) / eps;
     else furrow = max(furrow, (h - h0 - t * rise) / (t * 0.5 + 0.012));
   }
-  slope += relief.xy * reliefOn * RELIEF_HEIGHT / (2.0 * PLOT_HALF);
 
   /* Grain, at the scale of the grains. It disappears with distance. */
   float nearness = smoothstep(0.03, 0.004, footprint);
@@ -468,17 +372,7 @@ void main() {
   slope += (g1 * 0.34 * nearness + g2 * 0.30 * coarse) * (1.0 - calm * 0.6);
   vec3 n = normalize(vec3(-slope, 1.0));
 
-  /* Long shadows under the features. */
   float light = 1.0 - clamp(furrow, 0.0, 1.0) * smoothstep(0.35, 0.08, footprint);
-  if (reliefOn > 0.001) {
-    float shade = 0.0;
-    float top = RELIEF_HEIGHT * reliefOn;
-    for (int i = 1; i <= 9; i++) {
-      float t = 0.2 * (float(i) + offset - 0.7);
-      shade = max(shade, (reliefAt(p + toSun * t).z * top - groundZ - t * rise) / (t * 0.28 + 0.05));
-    }
-    light *= 1.0 - clamp(shade, 0.0, 1.0) * 0.92;
-  }
   light *= stoneShadow(vec3(p, 0.02));
   light *= dapple(p);
   light *= 1.0 - calm * uShade;

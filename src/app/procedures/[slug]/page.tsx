@@ -3,20 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/layout/Footer';
+import { Departures } from '@/components/motion/Departures';
 import { LineReveal } from '@/components/motion/LineReveal';
-import { type ConcernId, getGroup, getProcedure, procedures, proceduresIn } from '@/content/procedures';
-import { Clearing, HoldScene, SandSection } from '@/experience/sand/SandSection';
-import { type SceneName } from '@/experience/sand/scenes';
+import { FIGURE_NOTE, getGroup, getProcedure, procedures, proceduresIn } from '@/content/procedures';
+import { FigureSection, HoldPlace } from '@/experience/figure/FigureSection';
 import { RecoveryLines } from '@/features/procedures/RecoveryLines';
 import { procedureSchema } from '@/lib/schema';
-
-const SCENES: Record<ConcernId, SceneName> = {
-  face: 'concerns',
-  body: 'body',
-  skin: 'skin',
-  hair: 'hair',
-  wellness: 'wellness',
-};
 
 export const dynamicParams = false;
 
@@ -42,27 +34,33 @@ export default async function ProcedurePage({ params }: PageProps<'/procedures/[
   return (
     <div className="page-enter">
       <JsonLd data={procedureSchema(procedure)} />
-      <HoldScene scene={SCENES[group.concern]} area={procedure.area} />
-      <SandSection
-        still={group.concern === 'face' ? 'concerns' : 'waves'}
+      <HoldPlace place={procedure.place} />
+      <Departures />
+      <FigureSection
+        still={`at-${procedure.place}`}
         first
-        className="flex min-h-[92svh] items-end gutter pt-[52svh] pb-40 lg:items-center lg:pt-32 lg:pb-56"
+        className="flex min-h-[92svh] items-end gutter pt-[52svh] pb-40 beside:items-center beside:pt-32 beside:pb-56"
       >
-        <Clearing className="w-full lg:w-[54%]">
-          <nav aria-label="Breadcrumb">
+        <div className="figure-type figure-beside w-full beside:w-[54%]">
+          <nav data-depart aria-label="Breadcrumb">
             <Link className="text-link" href={`/services#${group.id}`}>
               {group.title}
             </Link>
           </nav>
-          <LineReveal as="h1" immediate className="mt-4 font-mincho text-heading hyphens-auto">
+          <LineReveal data-depart as="h1" immediate className="mt-4 font-mincho text-heading hyphens-auto">
             {procedure.name}
           </LineReveal>
-          <p className="mt-6 max-w-[30em] text-lead">{procedure.description}</p>
-          <Link href={book} className="button mt-8">
+          <p data-depart className="mt-6 max-w-[30em] text-lead">
+            {procedure.description}
+          </p>
+          <Link data-depart href={book} className="button mt-8">
             Book a consultation
           </Link>
-        </Clearing>
-      </SandSection>
+          <p data-depart className="mt-5 text-nibi">
+            {FIGURE_NOTE}
+          </p>
+        </div>
+      </FigureSection>
 
       <div data-tone="light" className="ground gutter pt-12 [--ground:var(--color-gofun)] lg:pt-20">
         <div className="ground-edge" aria-hidden="true" />

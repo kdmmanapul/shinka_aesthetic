@@ -38,7 +38,7 @@ export function LineReveal<T extends ElementType = 'p'>({
           autoSplit: true,
           onSplit: (self) =>
             gsap.from(self.lines, {
-              yPercent: 108,
+              yPercent: 125,
               duration: 1.25,
               ease: 'power4.out',
               stagger: 0.09,

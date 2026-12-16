@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Departures } from '@/components/motion/Departures';
 import { DayClock } from '@/components/layout/DayClock';
+import { PoseTrack } from '@/experience/figure/FigureSection';
 import { SceneTrack } from '@/experience/sand/SandSection';
 import { Concerns } from '@/features/home/Concerns';
 import { Doctors } from '@/features/home/Doctors';
-import { Garden } from '@/features/home/Garden';
 import { Hero } from '@/features/home/Hero';
 import { Manifesto } from '@/features/home/Manifesto';
 import { Results } from '@/features/home/Results';
@@ -18,7 +18,6 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Garden />
       <Manifesto />
       <Concerns />
       <Treatments />
@@ -26,6 +25,7 @@ export default function HomePage() {
       <Voices />
       <Doctors />
       <Visit />
+      <PoseTrack />
       <SceneTrack />
       <Departures />
       <DayClock />

@@ -16,8 +16,6 @@ export interface SandState {
   shiftY: number;
   /** Clinic time, 9 (opening) to 18 (closing). Drives the sun. */
   hour: number;
-  /** 0 flat sand, 1 full face relief. */
-  relief: number;
   /** 0 smooth bed, 1 fully raked. */
   drawn: number;
   /** Strength of the moving leaf shadow. */
@@ -25,36 +23,21 @@ export interface SandState {
   vignette: number;
   /** Darkens the clear regions, for light type at dusk. */
   shade: number;
-  touchX: number;
-  touchY: number;
-  touchRadius: number;
-  touchStrength: number;
 }
 
 /** Ridge spacing and height for each pattern, in world units. Order matches PATTERN. */
 export const RAKES = [
   { spacing: 0.17, height: 0.045 },
-  { spacing: 0.062, height: 0.0125 },
-  { spacing: 0.085, height: 0.018 },
-  { spacing: 0.1, height: 0.024 },
-  { spacing: 0.11, height: 0.027 },
   { spacing: 0.15, height: 0.036 },
 ] as const;
 
 /** Pattern ids shared with the fragment shader. */
-export const PATTERN = {
-  garden: 0,
-  face: 1,
-  body: 2,
-  skin: 3,
-  hair: 4,
-  waves: 5,
-} as const;
+export const PATTERN = { garden: 0, waves: 1 } as const;
 
 export type PatternName = keyof typeof PATTERN;
 
-/** Centre and half-size of the plot where the face and the other patterns lie. */
-export const PLOT = { x: 0, y: 12, half: 3.35 } as const;
+/** Centre of the plot where the waves lie. The shader mirrors it. */
+export const PLOT = { x: 0, y: 12 } as const;
 
 /** A region kept smooth so type stays legible. Normalised, origin bottom left. */
 export interface ClearRegion {

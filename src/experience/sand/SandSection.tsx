@@ -1,11 +1,11 @@
 'use client';
 
 import { type ComponentPropsWithoutRef, useEffect, useRef } from 'react';
-import { type FaceArea } from '@/content/procedures';
+import { watchMarks } from '@/experience/marks';
 import { sand } from './director';
 import { type SceneName } from './scenes';
 
-type Still = 'hero' | 'garden' | 'face' | 'concerns' | 'waves' | 'dusk';
+type Still = 'hero' | 'garden' | 'waves' | 'dusk';
 
 interface SandSectionProps extends ComponentPropsWithoutRef<'section'> {
   /** Still of the same scene, shown when WebGL is unavailable. */
@@ -90,38 +90,23 @@ export function SceneMark({
 
 /** Collects the marks on a page and hands them to the camera. */
 export function SceneTrack() {
-  useEffect(() => {
-    const measure = () => {
-      const marks = document.querySelectorAll<HTMLElement>('[data-scene]');
-      sand.follow(
-        Array.from(marks)
-          // Marks can be switched off with CSS, for example when motion is reduced.
-          .filter((mark) => mark.getClientRects().length > 0)
-          .map((mark) => ({
-            scene: mark.dataset.scene as SceneName,
-            at: Math.round(mark.getBoundingClientRect().top + window.scrollY),
-          })),
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    return () => observer.disconnect();
-  }, []);
+  useEffect(
+    () =>
+      watchMarks('[data-scene]', (marks) =>
+        sand.follow(marks.map(({ scene, at }) => ({ scene: scene as SceneName, at }))),
+      ),
+    [],
+  );
   return null;
 }
 
 /** One fixed camera position, for pages without a scroll narrative. */
-export function HoldScene({ scene, area }: { scene: SceneName; area?: FaceArea }) {
+export function HoldScene({ scene }: { scene: SceneName }) {
   useEffect(() => {
-    const apply = () => sand.hold(scene, area);
+    const apply = () => sand.hold(scene);
     apply();
-    if (area) sand.touch(area);
     window.addEventListener('resize', apply);
-    return () => {
-      window.removeEventListener('resize', apply);
-      if (area) sand.touch(null);
-    };
-  }, [scene, area]);
+    return () => window.removeEventListener('resize', apply);
+  }, [scene]);
   return null;
 }

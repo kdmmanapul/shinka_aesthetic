@@ -1,6 +1,5 @@
 import { gsap } from '@/lib/gsap';
-import { type FaceArea } from '@/content/procedures';
-import { areaScene, faceAreas, type SceneName, scenes, type SceneState } from './scenes';
+import { type SceneName, scenes, type SceneState } from './scenes';
 import { type PatternName, type SandState } from './state';
 import { type SandRenderer } from './renderer';
 
@@ -26,10 +25,6 @@ class SandDirector {
   readonly state: SandState = {
     ...scenes.hero.landscape,
     drawn: 0,
-    touchX: 0,
-    touchY: 0,
-    touchRadius: 0,
-    touchStrength: 0,
   };
 
   private renderer: SandRenderer | null = null;
@@ -43,7 +38,6 @@ class SandDirector {
 
   private pattern: PatternName = 'garden';
   private patternFrom: PatternName = 'garden';
-  private patternOverride: PatternName | null = null;
   private sweep = { value: 0 };
   private sweepTween: gsap.core.Tween | null = null;
 
@@ -60,7 +54,6 @@ class SandDirector {
 
   /** Called with 0..1 as the visitor rakes, so sound can follow the hand. */
   onRake: ((speed: number) => void) | null = null;
-  onHour: ((hour: number) => void) | null = null;
   /** Called once, after the first frame is on the canvas. */
   onReady: (() => void) | null = null;
 
@@ -118,45 +111,11 @@ class SandDirector {
   }
 
   /** Hold one scene, for pages without a scroll narrative. */
-  hold(name: SceneName, area?: FaceArea) {
+  hold(name: SceneName) {
     const chosen = scenes[name];
-    const base = this.portrait ? chosen.portrait : chosen.landscape;
-    let state = base;
-    if (area) {
-      const close = areaScene(area);
-      state = this.portrait ? { ...close, distance: 12, fov: 42, shiftX: 0, shiftY: 0.42 } : close;
-    }
-    this.single = { state, pattern: chosen.pattern };
+    this.single = { state: this.portrait ? chosen.portrait : chosen.landscape, pattern: chosen.pattern };
     this.stops = [];
     this.invalidate();
-  }
-
-  overridePattern(pattern: PatternName | null) {
-    this.patternOverride = pattern;
-    this.invalidate();
-  }
-
-  touch(area: FaceArea | null) {
-    const { state } = this;
-    if (!area) {
-      gsap.to(state, { touchStrength: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
-      return;
-    }
-    const spot = faceAreas[area];
-    if (state.touchStrength < 0.05) {
-      state.touchX = spot.x;
-      state.touchY = spot.y;
-      state.touchRadius = 0.05;
-    }
-    gsap.to(state, {
-      touchX: spot.x,
-      touchY: spot.y,
-      touchRadius: spot.radius,
-      touchStrength: 1,
-      duration: this.reduced ? 0 : 0.9,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
   }
 
   /** The opening gesture: one pass of the rake across an untouched bed. */
@@ -321,9 +280,7 @@ class SandDirector {
     let visible = false;
     for (const seen of this.windows.values()) visible ||= seen;
 
-    const pattern = this.patternOverride ?? this.composeGoal();
-    if (this.patternOverride) this.composeGoal();
-    this.changePattern(pattern, visible && this.arrived);
+    this.changePattern(this.composeGoal(), visible && this.arrived);
 
     const ease = this.arrived && !this.reduced ? 1 - Math.exp((-delta / 1000) * 5.2) : 1;
     let moving = false;
@@ -335,7 +292,6 @@ class SandDirector {
       }
     }
     this.arrived = true;
-    this.onHour?.(state.hour);
     if (!visible) {
       this.lastPoint = null;
       return;

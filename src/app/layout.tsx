@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { JsonLd } from '@/components/JsonLd';
 import { clinic } from '@/content/clinic';
+import { FigureStage } from '@/experience/figure/FigureStage';
 import { SandStage } from '@/experience/sand/SandStage';
 import { clinicSchema } from '@/lib/schema';
 import './globals.css';
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
         url: '/assets/images/og.jpg',
         width: 1200,
         height: 630,
-        alt: 'A dark stone in a raked sand garden, with the SHINKA mark.',
+        alt: 'A sculpted figure with closed eyes in soft window light, with the SHINKA mark.',
       },
     ],
   },
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SandStage />
+        <FigureStage />
         <SmoothScroll>
           <Header />
           <main id="main" className="relative">

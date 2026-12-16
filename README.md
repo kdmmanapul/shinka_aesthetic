@@ -2,7 +2,7 @@
 
 The website of SHINKA Cosmetic Surgery & Aesthetic Medicine, Aseana City, Parañaque.
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, GSAP, and a hand-written WebGL2 sand garden.
+Next.js (App Router), React, TypeScript, Tailwind CSS, GSAP, a three.js figure, and a hand-written WebGL2 sand garden.
 
 ## Run it
 
@@ -17,17 +17,17 @@ Open http://localhost:3000. No environment variables are needed to start.
 
 ## Commands
 
-| Command                                                      | What it does                                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `pnpm dev`                                                   | Development server                                                    |
-| `pnpm build` then `pnpm start`                               | Production build and server                                           |
-| `pnpm typecheck`                                             | TypeScript, strict                                                    |
-| `pnpm lint`                                                  | ESLint                                                                |
-| `pnpm format`                                                | Prettier                                                              |
-| `pnpm test`                                                  | Playwright tests, desktop and mobile. Needs Google Chrome             |
-| `pnpm test --update-snapshots`                               | Accepts new reference screenshots after an intended design change     |
-| `pnpm assets:stills`                                         | Re-photographs the garden after a scene changes. Run `pnpm dev` first |
-| `pnpm assets:images`, `:fonts`, `:logo`, `:icons`, `:relief` | Rebuild the other prepared assets from their sources                  |
+| Command                                                      | What it does                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm dev`                                                   | Development server                                                                   |
+| `pnpm build` then `pnpm start`                               | Production build and server                                                          |
+| `pnpm typecheck`                                             | TypeScript, strict                                                                   |
+| `pnpm lint`                                                  | ESLint                                                                               |
+| `pnpm format`                                                | Prettier                                                                             |
+| `pnpm test`                                                  | Playwright tests, desktop and mobile. Needs Google Chrome                            |
+| `pnpm test --update-snapshots`                               | Accepts new reference screenshots after an intended design change                    |
+| `pnpm assets:stills`                                         | Re-photographs the figure and the garden after a scene changes. Run `pnpm dev` first |
+| `pnpm assets:images`, `:fonts`, `:logo`, `:icons`, `:figure` | Rebuild the other prepared assets from their sources                                 |
 
 ## Change the content
 
