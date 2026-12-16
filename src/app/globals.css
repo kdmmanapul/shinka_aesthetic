@@ -1,0 +1,771 @@
+@import 'tailwindcss';
+
+/* ---------- typefaces ---------- */
+
+@font-face {
+  font-family: 'Shippori Mincho';
+  src: url('/assets/fonts/shippori-mincho-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('/assets/fonts/zen-kaku-gothic-new-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('/assets/fonts/zen-kaku-gothic-new-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+/* Metric-matched stand-ins, so the swap does not move the layout. */
+@font-face {
+  font-family: 'Mincho Fallback';
+  src: local('Georgia');
+  size-adjust: 97%;
+  ascent-override: 112%;
+  descent-override: 32%;
+}
+@font-face {
+  font-family: 'Gothic Fallback';
+  src: local('Arial');
+  size-adjust: 99%;
+  ascent-override: 95%;
+  descent-override: 31%;
+}
+
+/* ---------- palette: what a dry garden is made of ---------- */
+
+@theme {
+  --color-*: initial;
+  --color-suna: #d9d7d2; /* sand in open shade */
+  --color-gofun: #eae8e3; /* shell white */
+  --color-sumi: #1b1c1a; /* ink */
+  --color-nibi: #53544f; /* grey of wet stone */
+  --color-koke: #272d23; /* moss */
+  --color-kincha: #7a531b; /* the bronze of the mark, darkened for text */
+  --color-kin: #966a2c; /* the bronze of the mark */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-mincho: 'Shippori Mincho', 'Mincho Fallback', serif;
+  --font-gothic: 'Zen Kaku Gothic New', 'Gothic Fallback', sans-serif;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-lead: clamp(1.15rem, 0.35vw + 1.05rem, 1.4rem);
+  --text-lead--line-height: 1.55;
+  --text-title: clamp(1.7rem, 1.5vw + 1.2rem, 2.9rem);
+  --text-title--line-height: 1.14;
+  --text-heading: clamp(2.35rem, 3.6vw + 1.1rem, 5rem);
+  --text-heading--line-height: 1.04;
+  --text-heading--letter-spacing: -0.025em;
+  --text-display: clamp(2.9rem, min(6.1vw + 1rem, 11.4svh), 8.4rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4.2vw, 5rem);
+}
+
+/* ---------- base ---------- */
+
+@layer base {
+  :root {
+    --ground: var(--color-suna);
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-suna);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    font-family: var(--font-gothic);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-sumi);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-sumi);
+    color: var(--color-gofun);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------- the sand ---------- */
+
+.sand-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  visibility: hidden;
+}
+html[data-sand='on'] .sand-canvas {
+  visibility: visible;
+}
+
+/* Stills of the same scenes. They hold the page until WebGL is drawing, or for good without it. */
+.sand-still {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+}
+.sand-still img {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  object-fit: cover;
+}
+/* The still dissolves over the live garden, which is already in the same position. */
+html[data-sand='on'] .sand-still {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.8s linear,
+    visibility 0s 0.8s;
+}
+/* The opening shows the bed before it is raked. Without the rake, it is shown finished. */
+html:not(.js) .sand-still-raked,
+html[data-sand='off'] .sand-still-raked {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/images/stills/hero.avif') center / cover;
+}
+@media (max-aspect-ratio: 43/50) {
+  html:not(.js) .sand-still-raked,
+  html[data-sand='off'] .sand-still-raked {
+    background-image: url('/assets/images/stills/hero-portrait.avif');
+  }
+}
+/* Without the live sand, type gets a plain patch of it instead. */
+html:not(.js) .clearing,
+html[data-sand='off'] .clearing {
+  box-shadow: 0 0 3rem 3rem var(--patch, rgb(217 215 210 / 0.72));
+  background: var(--patch, rgb(217 215 210 / 0.72));
+}
+html[data-sand='off'] [data-tone='dark'] .clearing {
+  --patch: rgb(58 54 66 / 0.8);
+}
+
+/* ---------- solid ground ---------- */
+
+.ground {
+  position: relative;
+  background: var(--ground);
+}
+
+/* A section closes over the sand in raked bands, not with a straight cut. */
+.ground-edge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  height: clamp(72px, 11vw, 168px);
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--ground), var(--ground)), linear-gradient(var(--ground), var(--ground)),
+    linear-gradient(var(--ground), var(--ground)), linear-gradient(var(--ground), var(--ground)),
+    linear-gradient(var(--ground), var(--ground)), linear-gradient(var(--ground), var(--ground)),
+    linear-gradient(var(--ground), var(--ground));
+  background-size:
+    100% 1px,
+    100% 2px,
+    100% 4px,
+    100% 7%,
+    100% 10%,
+    100% 13%,
+    100% 17%;
+  background-position:
+    0 0,
+    0 15%,
+    0 31%,
+    0 48%,
+    0 66%,
+    0 85.5%,
+    0 100%;
+}
+
+.ground-edge-bottom {
+  inset-block: calc(100% - 1px) auto;
+  transform: scaleY(-1);
+}
+
+/* Continues the seamless backdrop of Dr. Hermoso's portrait across the page. */
+.studio {
+  --backdrop: linear-gradient(#f8f4ec, #eeebe3 35%, #eae6de 53%, #e3e0d5 82%, #dfdcd5);
+  background: #f8f4ec;
+}
+.studio [data-stroke] {
+  background: var(--backdrop) 0 calc(var(--stroke) * 100%) / 100% 900%;
+}
+@media (min-width: 1024px) {
+  .studio {
+    background: var(--backdrop);
+  }
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1.25rem, 4.2vw, 5rem);
+  color: var(--color-sumi);
+  transition:
+    color 0.5s var(--ease-settle),
+    transform 0.7s var(--ease-settle);
+  pointer-events: none;
+}
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -6px;
+  z-index: -1;
+  opacity: 0;
+  --band: var(--color-gofun);
+  background:
+    linear-gradient(var(--band), var(--band)) 0 100% / 100% 1px,
+    linear-gradient(var(--band), var(--band)) 0 calc(100% - 3px) / 100% 1px,
+    linear-gradient(var(--band), var(--band)) 0 0 / 100% calc(100% - 6px);
+  background-repeat: no-repeat;
+  transition: opacity 0.4s;
+}
+.site-header[data-header-tone='dark']::before {
+  --band: var(--color-koke);
+}
+.site-header[data-place='back']::before {
+  opacity: 1;
+}
+.site-header[data-place='away']:not(:focus-within, :has(.menu[open])) {
+  transform: translateY(-115%);
+}
+.site-header > * {
+  pointer-events: auto;
+}
+.site-header[data-header-tone='dark'] {
+  color: var(--color-gofun);
+}
+.header-mark {
+  color: var(--color-kin);
+  transition: color 0.5s var(--ease-settle);
+}
+[data-header-tone='dark'] .header-mark {
+  color: #d9b27a;
+}
+
+.nav-link,
+.sound-toggle,
+.menu-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+.menu-button {
+  padding-inline: 0.75rem;
+  margin-inline-end: -0.75rem;
+}
+.sound-toggle {
+  padding-inline: 0.75rem;
+  margin-inline: -0.75rem;
+}
+.nav-link::after,
+.text-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.5rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-settle);
+}
+.nav-link:hover::after,
+.nav-link[aria-current='page']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.text-link {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.32em;
+  transition: text-decoration-color 0.3s;
+}
+.text-link::after {
+  display: none;
+}
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.sound-lines {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 1rem;
+}
+.sound-lines i {
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0.55);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-settle);
+}
+[aria-pressed='true'] .sound-lines i {
+  transform: scaleX(1);
+  animation: sound-line 2.4s ease-in-out infinite alternate;
+}
+[aria-pressed='true'] .sound-lines i:nth-child(2) {
+  animation-delay: -0.9s;
+}
+[aria-pressed='true'] .sound-lines i:nth-child(3) {
+  animation-delay: -1.7s;
+}
+@keyframes sound-line {
+  from {
+    transform: scaleX(0.35);
+  }
+}
+
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  background: var(--color-gofun);
+  color: var(--color-sumi);
+}
+.menu[open] {
+  animation: menu-in 0.7s var(--ease-settle);
+}
+.menu::backdrop {
+  background: transparent;
+}
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- buttons ---------- */
+
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.75rem;
+  font-weight: 500;
+  color: var(--button-ink, var(--color-gofun));
+  background: var(--button-ground, var(--color-sumi));
+  transition: opacity 0.3s;
+}
+/* Four tines pass across the button. */
+.button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 20%,
+    color-mix(in srgb, var(--button-ink, var(--color-gofun)) 30%, transparent) 20% calc(20% + 1px),
+    transparent calc(20% + 1px) 25%
+  );
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.75s var(--ease-settle);
+}
+.button:hover::before,
+.button:focus-visible::before {
+  clip-path: inset(0);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.button-small {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+}
+[data-header-tone='dark'] .button,
+[data-tone='dark'] .button {
+  --button-ink: var(--color-sumi);
+  --button-ground: var(--color-gofun);
+}
+[data-header-tone='dark'] .menu .button {
+  --button-ink: var(--color-gofun);
+  --button-ground: var(--color-sumi);
+}
+.button-quiet {
+  color: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+[data-tone='dark'] .button-quiet {
+  --button-ink: var(--color-gofun);
+  color: inherit;
+  background: transparent;
+}
+
+/* ---------- sundial ---------- */
+
+.day-clock {
+  display: none;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .day-clock {
+    position: fixed;
+    z-index: 30;
+    right: 1.5rem;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 13rem;
+    transform: translateY(-50%);
+    color: var(--color-sumi);
+    transition: color 0.5s var(--ease-settle);
+  }
+  .day-clock span {
+    transition: opacity 0.4s;
+  }
+  .day-clock[data-label='false'] span {
+    opacity: 0;
+  }
+  .day-clock[data-tone-now='dark'] {
+    color: var(--color-gofun);
+  }
+  html:not([data-sand='on']) .day-clock {
+    display: none;
+  }
+  .day-clock i {
+    width: 9px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+  .day-clock-hand {
+    position: absolute;
+    inset: 0;
+  }
+  .day-clock-hand::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+  }
+  .day-clock-hand span {
+    position: absolute;
+    right: 32px;
+    top: 0;
+    transform: translateY(-50%);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- type motion ---------- */
+
+/* Line masks must not clip descenders or the overshoot of tight leading. */
+.reveal-line-mask {
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+
+/* ---------- manifesto ---------- */
+
+.manifesto-line {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .manifesto-stack {
+    display: grid;
+  }
+  .js .manifesto-stack > * {
+    grid-area: 1 / 1;
+  }
+  .js .manifesto-line:not([data-active]) {
+    visibility: hidden;
+  }
+}
+
+/* ---------- concern tabs ---------- */
+
+.concern-tab {
+  position: relative;
+  min-height: 2.75rem;
+  color: color-mix(in srgb, var(--color-sumi) 62%, transparent);
+  transition: color 0.4s var(--ease-settle);
+}
+.concern-tab::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  background: repeating-linear-gradient(to bottom, var(--color-sumi) 0 1px, transparent 1px 3px);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.7s var(--ease-settle);
+}
+.concern-tab:hover {
+  color: var(--color-sumi);
+}
+.concern-tab[aria-selected='true'] {
+  color: var(--color-sumi);
+}
+.concern-tab[aria-selected='true']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.procedure-link {
+  position: relative;
+  display: block;
+  padding-block: 0.36rem;
+  transition:
+    transform 0.5s var(--ease-settle),
+    color 0.3s;
+}
+.procedure-link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.6rem);
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-settle);
+}
+@media (hover: hover) {
+  .procedure-link:hover {
+    transform: translateX(1.5rem);
+  }
+  .procedure-link:hover::before {
+    transform: scaleX(1);
+  }
+}
+.procedure-link:focus-visible {
+  outline-offset: 0;
+}
+
+/* On small screens the lists leave the face and stand on solid ground. */
+@media (max-width: 1023px) {
+  .concern-lists {
+    position: relative;
+    margin: calc(clamp(72px, 11vw, 168px) + 1rem) calc(clamp(1.25rem, 4.2vw, 5rem) * -1) 0;
+    padding: 1.5rem clamp(1.25rem, 4.2vw, 5rem) calc(clamp(72px, 11vw, 168px) + 1rem);
+    --ground: var(--color-gofun);
+    background: var(--ground);
+  }
+}
+
+/* ---------- voices ---------- */
+
+.voices {
+  font-size: clamp(1.75rem, 2.9vw + 0.7rem, 4rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.voices q {
+  quotes: '“' '”';
+}
+.voices cite {
+  margin-inline: 0.35em 1.1em;
+  font-family: var(--font-gothic);
+  font-size: max(1rem, 0.36em);
+  font-style: normal;
+  letter-spacing: 0;
+  color: #d9b27a;
+}
+@media (min-width: 640px) {
+  .voices cite {
+    white-space: nowrap;
+  }
+}
+
+/* ---------- treatments ---------- */
+
+.oval {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.treatment-row {
+  transition: opacity 0.4s var(--ease-settle);
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .treatment-list:hover .treatment-row:not(:hover),
+  .treatment-list:focus-within .treatment-row:not(:focus-within, :hover) {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- forms ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field label,
+.field legend {
+  font-weight: 500;
+}
+.field :is(input, select, textarea):not([type='radio'], [type='checkbox']) {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.6rem 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 0;
+  transition: border-color 0.3s;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+.field :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-bottom-color: currentColor;
+  box-shadow: 0 1px 0 0 currentColor;
+}
+.field [aria-invalid='true'] {
+  border-bottom-color: #8e2a1c !important;
+}
+.field-error {
+  color: #8e2a1c;
+}
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+.choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-sumi);
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+/* ---------- page entrance ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-navigated] .page-enter {
+    animation: page-enter 0.9s var(--ease-settle) both;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- procedure pages ---------- */
+
+.index-row + .index-row {
+  border-top: 1px solid color-mix(in srgb, var(--color-sumi) 12%, transparent);
+}
+.index-row a {
+  transition: transform 0.5s var(--ease-settle);
+}
+@media (hover: hover) {
+  .index-row a:hover {
+    transform: translateX(0.75rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recovery-line {
+    transform-origin: bottom;
+    animation: recovery-line 0.9s var(--ease-settle) both;
+  }
+  @keyframes recovery-line {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}

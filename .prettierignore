@@ -1,0 +1,10 @@
+.next
+.cache
+node_modules
+pnpm-lock.yaml
+public
+assets-source
+playwright-report
+test-results
+next-env.d.ts
+src/components/logo-paths.ts
