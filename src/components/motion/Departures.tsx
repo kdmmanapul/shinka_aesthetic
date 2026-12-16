@@ -3,8 +3,8 @@
 import { gsap, useGSAP } from '@/lib/gsap';
 
 /**
- * On tall screens the stone stands above the type. Each marked line fades just
- * before it would scroll across the stone, where dark type cannot be read.
+ * On tall screens the figure stands above the type. Each marked line fades just
+ * before it would scroll across her, where dark type cannot be read.
  */
 export function Departures() {
   useGSAP(() => {

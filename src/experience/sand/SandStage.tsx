@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { whenNear } from '@/experience/marks';
 import { sand } from './director';
 
 /**
@@ -10,6 +11,7 @@ import { sand } from './director';
  */
 export function SandStage() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const begin = useRef<(() => void) | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -21,11 +23,9 @@ export function SandStage() {
     let stop: (() => void) | undefined;
 
     const start = async () => {
-      const strip = new Image();
-      strip.src = '/assets/textures/relief.webp';
-      const [{ SandRenderer }] = await Promise.all([import('./renderer'), strip.decode()]);
+      const { SandRenderer } = await import('./renderer');
       if (cancelled) return;
-      const renderer = await SandRenderer.create(canvas, strip);
+      const renderer = await SandRenderer.create(canvas);
       if (cancelled) {
         renderer.dispose();
         return;
@@ -66,10 +66,13 @@ export function SandStage() {
       };
     };
 
-    // Without WebGL2 the page keeps its still photographs of the garden.
-    start().catch(() => {
-      root.dataset.sand = 'off';
-    });
+    begin.current = () => {
+      begin.current = null;
+      // Without WebGL2 the page keeps its still photographs of the garden.
+      start().catch(() => {
+        root.dataset.sand = 'off';
+      });
+    };
 
     return () => {
       cancelled = true;
@@ -80,6 +83,8 @@ export function SandStage() {
   useEffect(() => {
     sand.lift();
     sand.invalidate();
+    // The home page reaches the garden only at its end, so it is prepared on the way there.
+    return whenNear('.sand-still', '150% 0px', () => begin.current?.());
   }, [pathname]);
 
   return <canvas ref={ref} className="sand-canvas" aria-hidden="true" />;

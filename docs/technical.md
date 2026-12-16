@@ -2,38 +2,51 @@
 
 ## Structure
 
-| Path                   | Holds                                                          |
-| ---------------------- | -------------------------------------------------------------- |
-| `src/app`              | Routes. Every page is prerendered as static HTML               |
-| `src/content`          | All text and facts, typed                                      |
-| `src/features`         | Page sections: `home`, `procedures`, `doctors`, `consultation` |
-| `src/experience/sand`  | The garden                                                     |
-| `src/experience/sound` | The optional sound, loaded on first press                      |
-| `src/components`       | Header, footer, logo, motion pieces                            |
-| `scripts`              | Asset preparation. Not part of the build                       |
-| `tests`                | Playwright                                                     |
+| Path                    | Holds                                                          |
+| ----------------------- | -------------------------------------------------------------- |
+| `src/app`               | Routes. Every page is prerendered as static HTML               |
+| `src/content`           | All text and facts, typed                                      |
+| `src/features`          | Page sections: `home`, `procedures`, `doctors`, `consultation` |
+| `src/experience/figure` | The 3D figure                                                  |
+| `src/experience/sand`   | The garden                                                     |
+| `src/experience/sound`  | The optional sound, loaded on first press                      |
+| `src/components`        | Header, footer, logo, motion pieces                            |
+| `scripts`               | Asset preparation. Not part of the build                       |
+| `tests`                 | Playwright                                                     |
 
-## The garden
+## The figure and the garden
 
-One canvas sits in the root layout, behind every page, so moving between pages never rebuilds it.
+Each has one canvas in the root layout, behind every page, so moving between pages never rebuilds it. Only one shows at a
+time, and each loads only when one of its sections is near.
+
+Both have the same parts, in `src/experience/figure` and `src/experience/sand`:
 
 - `scenes.ts` describes camera positions, for wide and tall screens.
-- `SandSection.tsx` lets a page say which scene belongs where, and which type needs calm sand.
+- `FigureSection.tsx` and `SandSection.tsx` let a page say which scene belongs where.
 - `director.ts` moves towards the current scene and draws only when something changed.
-- `renderer.ts` and `shaders.ts` are raw WebGL2: one full-screen shader and one small buffer for rake marks. This avoids
-  shipping a 3D library.
+- `renderer.ts` draws. The garden is raw WebGL2: one full-screen shader and one small buffer for rake marks. The figure
+  uses three.js, which loads after the page is readable.
 
-How it protects the page:
+How they protect the page:
 
 - Headings are real HTML, visible before any script runs.
-- Shaders compile in the background. The page shows a still of unraked sand until the garden is ready.
+- The page shows a still of the same scene until the live one is ready.
+- The detailed head loads first. The body follows only on pages or tabs that need it.
 - Resolution drops by itself when frames run slow.
-- Without WebGL2, or without JavaScript, still images of the same scenes take its place.
-- With reduced motion, scenes change without travel, the opening is skipped, and nothing is pinned for long.
+- Without WebGL2, or without JavaScript, the stills stay.
+- With reduced motion, scenes change without travel, the figure stands still, and nothing is pinned for long.
+
+### Change the figure
+
+- **A procedure's view:** set `place` in `src/content/procedures.ts`. The places and their rings are in
+  `src/experience/figure/scenes.ts`.
+- **The models or the room:** put new files in `assets-source/figure` and run `pnpm assets:figure`.
+- **After any change to a scene or shader:** run `pnpm dev`, then `pnpm assets:stills`, then
+  `pnpm test --update-snapshots`.
+
+## Motion
 
 GSAP and ScrollTrigger drive motion. Lenis smooths wheel scrolling only; touch scrolling is native.
-
-After changing a scene or a shader, run `pnpm assets:stills`, then `pnpm test --update-snapshots`.
 
 ## Environment variables
 
@@ -90,9 +103,14 @@ procedure and breadcrumbs. No FAQ was written, because the clinic has not publis
 
 Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
 
-Playwright: 79 passed, 3 skipped because they apply to one screen size only. Covered: all 47 procedure pages, redirects,
-internal links, the booking form, search, keyboard use, the menu, sound, 320 px width, pages without JavaScript, pages
-without WebGL, axe rules for WCAG 2.2 AA, and contrast of type measured against the rendered sand.
+Playwright: 112 passed, 24 skipped because they apply to one screen type only. Covered: all 47 procedure pages,
+redirects, internal links, the booking form, search, keyboard use, the menu, sound, 320 px width, pages without
+JavaScript, pages without WebGL, and axe rules for WCAG 2.2 AA. For the figure: each tab shows its own view, pointing at a
+procedure moves the camera, she is whole wherever the scroll stops, intimate procedures mark nothing, and she stands
+still with reduced motion.
+
+Contrast of type is measured against the rendered pixels. For the tabs and a procedure page of each kind, that is done at
+eight window sizes from 390 to 2400 px wide, with and without WebGL.
 
 Delivery by webhook was tested by hand against a local mock: success, failure, spam trap, and no JavaScript. Delivery
 through Resend has not been tested, because it needs an account.
@@ -102,12 +120,16 @@ through Resend has not been tested, because it needs an account.
 Lab measurements in Chrome on a desktop PC (GeForce RTX 4070 SUPER), from the local production server. "Mobile" is the
 same PC with a phone-sized window, a 4x slower processor and a slow 4G connection.
 
-| Page                 | Largest paint | Layout shift | Garden ready |
-| -------------------- | ------------- | ------------ | ------------ |
-| Home, desktop        | 0.5 s         | 0            | 1.9 s        |
-| Home, mobile         | 0.8 s         | 0            | 3.1 s        |
-| Consultation, mobile | 1.0 s         | 0.0002       | 2.7 s        |
-| Rhinoplasty, mobile  | 0.7 s         | 0            | 2.7 s        |
+| Page                 | Largest paint | Layout shift | Live 3D ready |
+| -------------------- | ------------- | ------------ | ------------- |
+| Home, desktop        | 0.3 s         | 0            | 2.3 s         |
+| Home, mobile         | 0.9 s         | 0            | 12.0 s        |
+| Rhinoplasty, mobile  | 0.8 s         | 0            | 11.8 s        |
+| Liposuction, mobile  | 0.8 s         | 0            | 15.6 s        |
+| Consultation, mobile | 1.0 s         | 0.0002       | 2.7 s         |
+
+Consultation was measured before the figure was added, and does not use it. On a slow connection the models, up to
+2.3 MB, take a while. The page is complete and usable meanwhile, with a still of the same view in their place.
 
 Slowest response to a tap or click on the home page: 24 ms desktop, 40 ms mobile.
 

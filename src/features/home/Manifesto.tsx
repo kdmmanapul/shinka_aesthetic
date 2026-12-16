@@ -2,10 +2,10 @@
 
 import { useRef } from 'react';
 import { manifesto } from '@/content/philosophy';
-import { Clearing, SandSection, SceneMark } from '@/experience/sand/SandSection';
+import { FigureSection, PoseMark } from '@/experience/figure/FigureSection';
 import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
 
-/** Four lines of the manifesto, while a face rises out of the sand beside them. */
+/** Four lines of the manifesto, while the camera goes round from her profile to her face. */
 export function Manifesto() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -26,7 +26,7 @@ export function Manifesto() {
           const leavingLines = splits[current]?.lines;
           if (leaving && leavingLines) {
             gsap.to(leavingLines, {
-              yPercent: -108 * forward,
+              yPercent: -125 * forward,
               duration: 0.6,
               ease: 'power3.in',
               stagger: 0.04 * forward,
@@ -40,7 +40,7 @@ export function Manifesto() {
             arriving.setAttribute('data-active', '');
             gsap.fromTo(
               arrivingLines,
-              { yPercent: 108 * forward },
+              { yPercent: 125 * forward },
               {
                 yPercent: 0,
                 duration: 1.2,
@@ -71,16 +71,16 @@ export function Manifesto() {
   );
 
   return (
-    <SandSection still="face" id="philosophy">
+    <FigureSection still="profile" id="philosophy">
       <div ref={ref} className="relative motion-safe:h-[430svh]">
-        <SceneMark scene="blank" at="4svh" className="motion-reduce:hidden" />
-        <SceneMark scene="emerging" at="95svh" className="motion-reduce:hidden" />
-        <SceneMark scene="present" at="190svh" className="motion-reduce:hidden" />
-        <SceneMark scene="settled" at="310svh" className="motion-reduce:hidden" />
-        {/* Without the scroll story the face is simply there. */}
-        <SceneMark scene="present" at="0" className="motion-safe:hidden" />
-        <div className="sticky top-0 flex min-h-svh items-end gutter pb-10 lg:items-center lg:pb-0">
-          <Clearing className="w-full lg:w-[48%]">
+        <PoseMark pose="profile" at="4svh" className="motion-reduce:hidden" />
+        <PoseMark pose="turning" at="95svh" className="motion-reduce:hidden" />
+        <PoseMark pose="facing" at="190svh" className="motion-reduce:hidden" />
+        <PoseMark pose="settled" at="310svh" className="motion-reduce:hidden" />
+        {/* Without the scroll story she simply stands there. */}
+        <PoseMark pose="profile" at="0" className="motion-safe:hidden" />
+        <div className="sticky top-0 flex min-h-svh items-end gutter pb-10 beside:items-center beside:pb-0">
+          <div className="figure-type figure-beside w-full beside:w-[48%]">
             <h2 className="sr-only">The Shinka manifesto</h2>
             <div className="manifesto-stack space-y-8">
               {manifesto.map((line) => (
@@ -89,9 +89,9 @@ export function Manifesto() {
                 </p>
               ))}
             </div>
-          </Clearing>
+          </div>
         </div>
       </div>
-    </SandSection>
+    </FigureSection>
   );
 }

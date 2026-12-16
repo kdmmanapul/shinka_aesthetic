@@ -72,7 +72,8 @@ test.describe('pages', () => {
         (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`),
       );
       await page.goto(path);
-      await expect(page.locator('html')).toHaveAttribute('data-sand', /on|off/, { timeout: 20_000 });
+      const stage = path === '/' || path.startsWith('/procedures') ? 'data-figure' : 'data-sand';
+      await expect(page.locator('html')).toHaveAttribute(stage, /on|off/, { timeout: 20_000 });
       await expect(page.locator('h1')).toHaveCount(1);
       for (const width of [320, test.info().project.name === 'mobile' ? 390 : 1024]) {
         await page.setViewportSize({ width, height: 800 });

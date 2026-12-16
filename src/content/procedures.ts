@@ -1,7 +1,7 @@
 export type ConcernId = 'face' | 'body' | 'skin' | 'hair' | 'wellness';
 
-/** Places on the sand relief that a facial procedure can point to. */
-export type FaceArea =
+/** Where on the figure a procedure is shown. See src/experience/figure/scenes.ts. */
+export type Place =
   | 'forehead'
   | 'brow'
   | 'eyes'
@@ -13,7 +13,19 @@ export type FaceArea =
   | 'mouth-corner'
   | 'chin'
   | 'jaw'
-  | 'ear';
+  | 'ear'
+  | 'waist'
+  | 'abdomen'
+  | 'arms'
+  | 'hips'
+  | 'torso'
+  | 'forearm'
+  | 'legs'
+  | 'skin'
+  | 'hairline'
+  | 'crown'
+  | 'drip'
+  | 'figure';
 
 export interface Procedure {
   slug: string;
@@ -23,8 +35,12 @@ export interface Procedure {
   downtime: string;
   /** Set only where the clinic publishes a numeric range. Weeks are converted to days. */
   recoveryDays?: readonly [number, number];
-  area?: FaceArea;
+  /** Intimate procedures use a general, clothed view. */
+  place: Place;
 }
+
+/** Shown wherever the figure stands beside procedures. */
+export const FIGURE_NOTE = 'The figure is an illustration, not a patient.';
 
 export const concerns = [
   { id: 'face', name: 'Face' },
@@ -57,7 +73,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A wrinkle-relaxing injectable used for expression lines and selected facial balancing concerns.',
     downtime: 'Minimal downtime for most patients.',
-    area: 'brow',
+    place: 'brow',
   },
   {
     slug: 'dermal-fillers',
@@ -66,7 +82,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'Injectable volume and contour support for selected facial areas, planned conservatively for natural-looking balance.',
     downtime: 'Minimal downtime; mild swelling or bruising may occur.',
-    area: 'cheeks',
+    place: 'cheeks',
   },
   {
     slug: 'threads',
@@ -75,7 +91,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A minimally invasive lifting option for selected patients who want subtle support without surgery.',
     downtime: 'Often a few days to one week.',
-    area: 'jaw',
+    place: 'jaw',
   },
   {
     slug: 'chin-augmentation',
@@ -83,7 +99,7 @@ export const procedures: readonly Procedure[] = [
     group: 'facial-shape',
     description: 'A profile-balancing procedure for improving chin projection and lower-face proportion.',
     downtime: 'Varies by technique and doctor assessment.',
-    area: 'chin',
+    place: 'chin',
   },
   {
     slug: 'biostimulators',
@@ -92,7 +108,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A collagen-supporting injectable treatment planned to improve firmness, skin quality, and facial support gradually.',
     downtime: 'Minimal downtime for most patients; mild swelling or tenderness may occur.',
-    area: 'cheeks',
+    place: 'cheeks',
   },
   {
     slug: 'cheek-contouring',
@@ -101,7 +117,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A facial balancing treatment for selected patients who want more definition or support through the cheek area.',
     downtime: 'Varies by technique; most non-surgical plans have minimal downtime.',
-    area: 'cheeks',
+    place: 'cheeks',
   },
   {
     slug: 'jaw-contouring',
@@ -110,7 +126,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A lower-face contouring plan designed around jawline definition, proportion, and natural facial balance.',
     downtime: 'Varies by technique and doctor assessment.',
-    area: 'jaw',
+    place: 'jaw',
   },
   {
     slug: 'blepharoplasty',
@@ -120,7 +136,7 @@ export const procedures: readonly Procedure[] = [
       'Eyelid surgery designed to refresh the eye area and address heaviness, excess skin, or tired-looking eyes.',
     downtime: 'Often around 7–14 days.',
     recoveryDays: [7, 14],
-    area: 'eyes',
+    place: 'eyes',
   },
   {
     slug: 'buccal-fat-removal',
@@ -130,7 +146,7 @@ export const procedures: readonly Procedure[] = [
       'A facial contouring procedure for selected patients who want a more refined cheek and lower-face shape.',
     downtime: 'Often around 5–10 days.',
     recoveryDays: [5, 10],
-    area: 'cheeks',
+    place: 'cheeks',
   },
   {
     slug: 'forehead-reduction',
@@ -140,7 +156,7 @@ export const procedures: readonly Procedure[] = [
       'A hairline and forehead-balancing procedure planned for selected candidates after consultation.',
     downtime: 'Often around 10–14 days.',
     recoveryDays: [10, 14],
-    area: 'forehead',
+    place: 'forehead',
   },
   {
     slug: 'facelift',
@@ -149,7 +165,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A surgical facial rejuvenation procedure planned for selected patients with lower-face laxity or visible aging concerns.',
     downtime: 'Often several weeks, depending on the surgical plan.',
-    area: 'jaw',
+    place: 'jaw',
   },
   {
     slug: 'brow-lift',
@@ -159,7 +175,7 @@ export const procedures: readonly Procedure[] = [
       'A brow-positioning procedure designed to refresh the upper face while preserving a natural expression.',
     downtime: 'Often around 1–2 weeks for early recovery.',
     recoveryDays: [7, 14],
-    area: 'brow',
+    place: 'brow',
   },
   {
     slug: 'lip-reshaping-and-lip-lift',
@@ -169,7 +185,7 @@ export const procedures: readonly Procedure[] = [
       'A lip proportion procedure planned for selected patients who want improved shape, balance, or upper-lip display.',
     downtime: 'Often around 1–2 weeks, depending on the plan.',
     recoveryDays: [7, 14],
-    area: 'lips',
+    place: 'lips',
   },
   {
     slug: 'dimpleplasty',
@@ -178,7 +194,7 @@ export const procedures: readonly Procedure[] = [
     description:
       'A focused procedure for selected patients who want a subtle dimple effect planned around facial movement and anatomy.',
     downtime: 'Often around a few days to one week.',
-    area: 'mouth-corner',
+    place: 'mouth-corner',
   },
   {
     slug: 'rhinoplasty',
@@ -188,7 +204,7 @@ export const procedures: readonly Procedure[] = [
       'A nose refinement procedure planned around facial balance, profile, and natural-looking proportion.',
     downtime: 'Often around 7–14 days, depending on the plan.',
     recoveryDays: [7, 14],
-    area: 'nose',
+    place: 'nose',
   },
   {
     slug: 'alar-plasty',
@@ -198,7 +214,7 @@ export const procedures: readonly Procedure[] = [
       'A focused nose procedure for refining nostril width or alar shape while preserving facial harmony.',
     downtime: 'Often around 5–10 days.',
     recoveryDays: [5, 10],
-    area: 'nostrils',
+    place: 'nostrils',
   },
   {
     slug: 'tip-plasty',
@@ -208,7 +224,7 @@ export const procedures: readonly Procedure[] = [
       'A focused nasal tip refinement procedure planned around profile, front-view balance, and natural-looking proportion.',
     downtime: 'Often around 7–14 days, depending on the plan.',
     recoveryDays: [7, 14],
-    area: 'nose-tip',
+    place: 'nose-tip',
   },
   {
     slug: 'cartilage-noselift',
@@ -218,7 +234,7 @@ export const procedures: readonly Procedure[] = [
       'A nose enhancement procedure using cartilage support, planned around nasal structure and facial harmony.',
     downtime: 'Often around 7–14 days, depending on the plan.',
     recoveryDays: [7, 14],
-    area: 'nose',
+    place: 'nose',
   },
   {
     slug: 'ear-surgery',
@@ -228,7 +244,7 @@ export const procedures: readonly Procedure[] = [
       'A corrective ear procedure planned for selected patients who want improved ear shape, position, or proportion.',
     downtime: 'Often around 1–2 weeks for early recovery.',
     recoveryDays: [7, 14],
-    area: 'ear',
+    place: 'ear',
   },
   {
     slug: 'eye-widening-procedures',
@@ -238,7 +254,7 @@ export const procedures: readonly Procedure[] = [
       'A selected eye-area enhancement planned around eyelid shape, facial balance, and careful surgical assessment.',
     downtime: 'Often around 1–2 weeks, depending on the plan.',
     recoveryDays: [7, 14],
-    area: 'eyes',
+    place: 'eyes',
   },
   {
     slug: 'lip-reduction',
@@ -248,12 +264,13 @@ export const procedures: readonly Procedure[] = [
       'A lip proportion procedure for selected patients seeking a more balanced lip shape or volume relationship.',
     downtime: 'Often around 1–2 weeks for early healing.',
     recoveryDays: [7, 14],
-    area: 'lips',
+    place: 'lips',
   },
   {
     slug: 'liposuction',
     name: 'Liposuction',
     group: 'body-contouring',
+    place: 'waist',
     description:
       'A body contouring procedure for localized fat areas, planned according to anatomy and treatment goals.',
     downtime: 'Varies by area; commonly 1–2 weeks for early recovery.',
@@ -263,6 +280,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'tummy-tuck',
     name: 'Tummy Tuck',
     group: 'body-contouring',
+    place: 'abdomen',
     description:
       'A surgical body procedure for selected patients seeking abdominal contour improvement and skin tightening.',
     downtime: 'Often several weeks, depending on the plan.',
@@ -271,6 +289,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'breast-augmentation',
     name: 'Breast Augmentation',
     group: 'body-contouring',
+    place: 'torso',
     description:
       'A breast enhancement procedure planned around proportion, shape, and a natural-looking result.',
     downtime: 'Often around 1–2 weeks for early recovery.',
@@ -280,6 +299,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'breast-lift',
     name: 'Breast Lift',
     group: 'body-contouring',
+    place: 'torso',
     description: 'A surgical procedure for selected patients who want improved breast position and shape.',
     downtime: 'Often around 1–2 weeks for early recovery.',
     recoveryDays: [7, 14],
@@ -288,6 +308,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'arm-tuck',
     name: 'Arm Tuck',
     group: 'body-contouring',
+    place: 'arms',
     description:
       'A surgical contouring procedure for selected patients seeking improvement in upper-arm skin and shape.',
     downtime: 'Often several weeks, depending on the surgical plan.',
@@ -296,6 +317,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'butt-enhancement',
     name: 'Butt Enhancement',
     group: 'body-contouring',
+    place: 'torso',
     description:
       'A body-shaping plan for selected patients who want improved buttock contour, proportion, or support.',
     downtime: 'Varies by technique and doctor assessment.',
@@ -304,6 +326,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'body-shaping-treatments',
     name: 'Body Shaping Treatments',
     group: 'body-contouring',
+    place: 'hips',
     description:
       'A treatment plan for localized shaping concerns, selected after assessment of goals, anatomy, and recovery preferences.',
     downtime: 'Varies by treatment type and area.',
@@ -312,6 +335,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'fractional-co2-laser',
     name: 'Fractional CO2 Laser',
     group: 'laser',
+    place: 'skin',
     description:
       'An advanced resurfacing laser option for selected texture, scar, pore, or rejuvenation concerns.',
     downtime: 'Often several days to one week, depending on treatment intensity.',
@@ -320,6 +344,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'ipl-hair-removal',
     name: 'IPL Hair Removal',
     group: 'laser',
+    place: 'forearm',
     description:
       'A light-based hair reduction treatment planned across suitable treatment areas and skin types after assessment.',
     downtime: 'Minimal downtime for most patients.',
@@ -328,6 +353,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'profhilo',
     name: 'Profhilo',
     group: 'skin',
+    place: 'skin',
     description:
       'A skin hydration injectable selected for skin quality, elasticity, and a fresher-looking finish.',
     downtime: 'Minimal downtime for most patients.',
@@ -336,6 +362,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'rejuran-healer',
     name: 'Rejuran Healer',
     group: 'skin',
+    place: 'skin',
     description:
       'A skin quality treatment used to support repair, texture, elasticity, and overall skin condition.',
     downtime: 'Minimal to a few days, depending on skin response.',
@@ -344,6 +371,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'acne-and-keloid-injections',
     name: 'Acne and Keloid Injections',
     group: 'skin',
+    place: 'skin',
     description:
       'A targeted treatment option for selected acne or keloid concerns, planned according to skin response and assessment.',
     downtime: 'Minimal downtime for most patients.',
@@ -352,6 +380,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'mesotherapy',
     name: 'Mesotherapy',
     group: 'skin',
+    place: 'skin',
     description:
       'A skin-focused treatment selected for hydration, texture, or targeted support depending on patient goals.',
     downtime: 'Minimal to a few days, depending on skin response.',
@@ -360,6 +389,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'milia-skin-tags-warts-and-mole-removal',
     name: 'Milia, Skin Tags, Warts, and Mole Removal',
     group: 'skin',
+    place: 'skin',
     description:
       'A minor skin procedure for selected benign growths, planned after evaluation and suitability assessment.',
     downtime: 'Usually minimal; aftercare depends on the treatment area.',
@@ -368,6 +398,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'scar-treatment',
     name: 'Scar Treatment',
     group: 'skin',
+    place: 'skin',
     description:
       'A personalized scar-improvement plan selected according to scar type, age, skin response, and treatment goals.',
     downtime: 'Varies by treatment type and skin response.',
@@ -376,6 +407,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'hair-transplant',
     name: 'Hair Transplant',
     group: 'hair-scalp',
+    place: 'hairline',
     description:
       'A hair restoration procedure planned around hairline design, donor area, and long-term density goals.',
     downtime: 'Often around 7–10 days for visible early healing.',
@@ -385,6 +417,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'microneedling-with-exosomes',
     name: 'Microneedling with Exosomes',
     group: 'hair-scalp',
+    place: 'crown',
     description:
       'A regenerative skin or scalp support treatment planned to improve texture, recovery, or hair-related concerns after assessment.',
     downtime: 'Often a few days, depending on skin response.',
@@ -393,6 +426,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'sclerotherapy',
     name: 'Sclerotherapy',
     group: 'hair-scalp',
+    place: 'legs',
     description:
       'A vascular treatment for selected visible vein concerns, planned after doctor assessment and suitability review.',
     downtime: 'Minimal downtime for most patients; compression or aftercare may be recommended.',
@@ -401,6 +435,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'iv-therapy',
     name: 'IV Therapy',
     group: 'wellness',
+    place: 'drip',
     description:
       'A wellness-focused IV treatment selected according to patient needs, suitability, and doctor guidance.',
     downtime: 'Minimal downtime for most patients.',
@@ -409,6 +444,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'weight-management-program',
     name: 'Weight Management Program',
     group: 'wellness',
+    place: 'figure',
     description:
       'A doctor-guided weight management plan shaped around health goals, lifestyle, and follow-up support.',
     downtime: 'No procedure downtime; follow-up rhythm depends on the plan.',
@@ -417,6 +453,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'wellness-and-longevity-treatments',
     name: 'Wellness and Longevity Treatments',
     group: 'wellness',
+    place: 'figure',
     description:
       'A personalized wellness treatment plan focused on long-term support, energy, recovery, and preventive care goals.',
     downtime: 'Minimal to none for most patients.',
@@ -425,6 +462,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'nad-therapy',
     name: 'NAD+ Therapy',
     group: 'wellness',
+    place: 'drip',
     description:
       'A wellness therapy option selected for patients seeking metabolic, recovery, or vitality support after consultation.',
     downtime: 'Minimal downtime for most patients.',
@@ -433,6 +471,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'circumcision',
     name: 'Circumcision',
     group: 'other',
+    place: 'figure',
     description:
       'A minor surgical procedure performed after appropriate consultation, preparation, and patient guidance.',
     downtime: 'Varies by patient; aftercare instructions are provided during consultation.',
@@ -441,6 +480,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'axillary-scraping',
     name: 'Axillary Scraping',
     group: 'other',
+    place: 'torso',
     description:
       'A focused underarm procedure for selected concerns, planned after assessment of goals and suitability.',
     downtime: 'Varies by plan and doctor assessment.',
@@ -449,6 +489,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'nipple-correction',
     name: 'Nipple Correction',
     group: 'other',
+    place: 'torso',
     description:
       'A minor corrective procedure planned for selected patients seeking improved nipple shape, position, or proportion.',
     downtime: 'Often around several days to one week for early recovery.',
@@ -457,6 +498,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'cyst-excision',
     name: 'Cyst Excision',
     group: 'other',
+    place: 'figure',
     description:
       'A minor surgical removal procedure for selected cyst concerns, performed after evaluation and planning.',
     downtime: 'Usually minimal to a few days, depending on the treatment area.',

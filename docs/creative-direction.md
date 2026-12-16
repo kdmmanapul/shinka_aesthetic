@@ -2,42 +2,72 @@
 
 ## The idea
 
-**The stone never moves.**
+**We don't change who you are.**
 
-In a dry garden, the gardener leaves the stone where it is and rakes the sand around it. The stone is the patient's
-identity. The sand is everything the clinic refines. It is Shinka's own sentence, "We don't change who you are", made
-into a place.
+It is Shinka's own sentence. The site says it in two ways.
 
-The raked pattern is called samon (砂紋).
+- **The figure.** One woman with closed eyes stands in a bright, quiet room. She is the same person from the first screen
+  to the last procedure page. Only the camera moves: to her profile, her face, her skin, her hair, her whole body.
+- **The stone.** In a dry garden, the gardener leaves the stone where it is and rakes the sand around it. The stone is
+  identity. The sand is what the clinic refines.
 
-## One garden, one day
+The figure answers "where?". Whatever a visitor chooses, they see that part of the body. The garden is for the pages and
+moments that are about the clinic. Its raked pattern is called samon (砂紋).
 
-There is a single garden behind every page. Moving between pages moves the camera.
+## Who shows where
 
-The light follows the clinic's day. The home page opens at 9 AM and closes at 6 PM with the same stone in the last light.
-A small sundial on the right edge shows the hour.
+| Page                                | Behind the type                        |
+| ----------------------------------- | -------------------------------------- |
+| Home, from the top through the tabs | The figure                             |
+| Home, the evidence                  | Solid ground                           |
+| Home, the closing                   | The stone at dusk                      |
+| The 47 procedure pages              | The figure, already at the right place |
+| Services, About, booking, 404       | The garden                             |
 
-| Chapter                               | Scene                                  | What it does              |
-| ------------------------------------- | -------------------------------------- | ------------------------- |
-| Opening                               | Smooth sand, then one pass of the rake | States the promise        |
-| The stone never moves                 | The camera walks round the stone       | Explains the idea, once   |
-| Manifesto                             | A face rises through the lines         | Moves from idea to person |
-| Choose what you want to improve       | The face as a map                      | Finds a treatment         |
-| Treatments, Results, Reviews, Doctors | Solid ground                           | Evidence, without effects |
-| Come as you are                       | The stone at dusk                      | Books the visit           |
+The light follows the clinic's day. The home page opens at 9 AM and closes at 6 PM in the last light. A small sundial on
+the right edge shows the hour.
+
+| Chapter                               | Scene                                 | What it does              |
+| ------------------------------------- | ------------------------------------- | ------------------------- |
+| Opening                               | Head and shoulders in window light    | States the promise        |
+| Manifesto                             | The camera goes from profile to front | Introduces the person     |
+| Choose what you want to improve       | Face, body, skin, hair, or wellness   | Finds a treatment         |
+| Treatments, Results, Reviews, Doctors | Solid ground                          | Evidence, without effects |
+| Come as you are                       | The stone at dusk                     | Books the visit           |
 
 Photographs of patients and doctors always stand on plain ground, so nothing decorative touches clinical evidence.
 
+## Rules for the figure
+
+- She is an illustration, and the page says so under the tabs and on every procedure page. Keep that line.
+- She never shows a result. No before and after, no changed nose, no slimmer waist.
+- She is always clothed. Breast, nipple, buttock, underarm and circumcision pages show her standing, from head to hip or
+  foot, with nothing marked.
+- A thin ring shows where a procedure works. It is white on skin and hair, bronze on cloth.
+- Show the thing itself. A tab about hair shows hair, not a pattern that stands for it.
+
+## Rules for the room
+
+- It is always recognisable as a room: curved wall, window light, curtain, and the lit niche. Never blur or whiten it into
+  a plain gradient.
+- The niche stays right behind her, wherever she stands in the window.
+- On wide screens her feet meet the floor whenever they are in view.
+
+## Reviews
+
+Eight reviews in a ruled grid, two across on wide screens and one on phones. Each has its own place: the treatment first, then the
+words. No running paragraph, and no text that dims while scrolling.
+
 ## Behaviours
 
-Each one comes from raking sand.
-
-- **Rake.** The pointer leaves tine marks that settle back after five seconds.
-- **Ripple.** Pointing at a facial procedure draws rings on that part of the face. Opening it flies the camera there.
-- **Sweep.** Changing concern re-rakes the bed: torso for body, whorl for hair, waves for wellness.
+- **Turn.** The figure turns a little towards the pointer, and sways slowly when left alone.
+- **Change.** Between the portrait and the full figure, one dissolves into the other in 0.8 s. It always finishes, wherever
+  the scroll stops.
+- **Lean.** Pointing at a procedure moves the camera closer and draws the ring. Opening it continues to that view.
+- **Rake.** In the garden, the pointer leaves tine marks that settle back after five seconds.
 - **Strokes.** Photographs are uncovered in nine parallel strokes.
 - **Raked edges.** Sections close over each other in bands of growing width.
-- **Clearing.** Sand is smoothed behind type, as a gardener clears a place to stand.
+- **Clearing.** Sand is smoothed and the wall is lightened behind type.
 - **Sound.** Off by default. Drops falling in a buried jar (suikinkutsu), synthesised in the browser.
 
 ## Type
@@ -66,4 +96,5 @@ result typical.
 
 ## Avoid
 
-Rounded cards, pills, glass, glows, icon grids, stock models, invented patients, retouched results.
+Rounded cards, pills, glass, glows, icon grids, stock models, invented patients, retouched results, abstract patterns in
+place of a body part.

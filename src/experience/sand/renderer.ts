@@ -1,4 +1,4 @@
-import { FULLSCREEN_VERT, RELIEF_FRAG, SAND_FRAG, TRAIL_FRAG } from './shaders';
+import { FULLSCREEN_VERT, SAND_FRAG, TRAIL_FRAG } from './shaders';
 import { type ClearRegion, PATTERN, type PatternName, RAKES, type SandState } from './state';
 import { sunAt } from './sun';
 
@@ -70,7 +70,6 @@ interface Target {
 export class SandRenderer {
   private readonly quad: WebGLBuffer;
   private readonly vao: WebGLVertexArrayObject;
-  private relief: WebGLTexture;
   private trails: [Target, Target];
   private trailLife = 0;
   private trailWindow: [number, number, number, number] = [0, 0, 1, 1];
@@ -89,7 +88,7 @@ export class SandRenderer {
   }));
 
   /** Resolves once the garden can be drawn. Rejects where WebGL2 or half-float targets are missing. */
-  static async create(canvas: HTMLCanvasElement, strip: HTMLImageElement): Promise<SandRenderer> {
+  static async create(canvas: HTMLCanvasElement): Promise<SandRenderer> {
     const gl = canvas.getContext('webgl2', {
       alpha: false,
       antialias: false,
@@ -98,16 +97,14 @@ export class SandRenderer {
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('WebGL2 is not available');
-    // Half-float targets carry the rake trail and the relief slopes.
+    // Half-float targets carry the rake trail.
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) {
       throw new Error('Half-float render targets are not available');
     }
-    const handles = [SAND_FRAG, TRAIL_FRAG, RELIEF_FRAG].map((fragment) => compile(gl, fragment));
-    const [sand, trail, decode] = await Promise.all(handles.map((handle) => finish(gl, handle)));
-    if (!sand || !trail || !decode) throw new Error('Shaders are missing');
-    const renderer = new SandRenderer(canvas, gl, sand, trail);
-    renderer.decodeRelief(strip, decode);
-    return renderer;
+    const handles = [SAND_FRAG, TRAIL_FRAG].map((fragment) => compile(gl, fragment));
+    const [sand, trail] = await Promise.all(handles.map((handle) => finish(gl, handle)));
+    if (!sand || !trail) throw new Error('Shaders are missing');
+    return new SandRenderer(canvas, gl, sand, trail);
   }
 
   private constructor(
@@ -128,7 +125,6 @@ export class SandRenderer {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
     this.trails = [this.target(TRAIL_SIZE), this.target(TRAIL_SIZE)];
-    this.relief = this.target(4).texture;
   }
 
   private target(size: number): Target {
@@ -155,33 +151,6 @@ export class SandRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  }
-
-  /** Decodes the greyscale strip into smooth half-float slopes and height. */
-  private decodeRelief(strip: HTMLImageElement, pass: Program) {
-    const { gl } = this;
-    const size = strip.height;
-    const source = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, source);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, strip);
-    this.filter();
-    const decoded = this.target(size);
-    gl.useProgram(pass.handle);
-    gl.bindVertexArray(this.vao);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, source);
-    gl.uniform1i(pass.uniform('uStrip'), 0);
-    gl.uniform2f(pass.uniform('uTexel'), 1 / size, 1 / size);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, decoded.framebuffer);
-    gl.viewport(0, 0, size, size);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.deleteTexture(source);
-    gl.deleteProgram(pass.handle);
-    gl.deleteFramebuffer(decoded.framebuffer);
-    gl.deleteTexture(this.relief);
-    this.relief = decoded.texture;
   }
 
   setPatterns(from: PatternName, to: PatternName, sweep: number) {
@@ -306,22 +275,17 @@ export class SandRenderer {
     gl.uniform1f(u('uShade'), state.shade);
     gl.uniform1fv(u('uSpacings'), SPACINGS);
     gl.uniform1fv(u('uHeights'), HEIGHTS);
-    gl.uniform1f(u('uRelief'), state.relief);
     gl.uniform1f(u('uDrawn'), state.drawn);
     gl.uniform1i(u('uPatternA'), PATTERN[this.patternA]);
     gl.uniform1i(u('uPatternB'), PATTERN[this.patternB]);
     gl.uniform1f(u('uSweep'), this.sweep);
-    gl.uniform4f(u('uTouch'), state.touchX, state.touchY, state.touchRadius, state.touchStrength);
     this.clear.forEach((region, i) => {
       gl.uniform4f(u(`uClear[${i}]`), region.x, region.y, region.halfWidth, region.halfHeight);
       gl.uniform1f(u(`uClearAmount[${i}]`), region.amount);
     });
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.relief);
-    gl.uniform1i(u('uReliefMap'), 0);
-    gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.trails[0].texture);
-    gl.uniform1i(u('uTrail'), 1);
+    gl.uniform1i(u('uTrail'), 0);
     gl.uniform4f(u('uTrailWindow'), ...this.trailWindow);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -334,7 +298,6 @@ export class SandRenderer {
       gl.deleteTexture(texture);
       gl.deleteFramebuffer(framebuffer);
     }
-    gl.deleteTexture(this.relief);
     gl.deleteBuffer(this.quad);
     gl.deleteVertexArray(this.vao);
     gl.deleteProgram(this.sand.handle);
