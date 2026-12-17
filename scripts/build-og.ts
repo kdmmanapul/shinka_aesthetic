@@ -1,47 +1,25 @@
-/** The picture shown when a link to the site is shared: five people, cut where the opening is cut. */
+/** The picture shown when a link to the site is shared: the opening photograph and the name. */
 import sharp from 'sharp';
-import { WORDMARK } from '../src/components/logo-paths';
+import { CHARACTERS, WORDMARK } from '../src/components/logo-paths';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const PEOPLE = [
-  { name: 'elder', paper: '#ddaea1' },
-  { name: 'lead', paper: '#b3c3b5' },
-  { name: 'curls', paper: '#bdb2cb' },
-  { name: 'man', paper: '#d9b874' },
-  { name: 'glasses', paper: '#a8bccd' },
-] as const;
-/** Between the features of a face, as fractions of the height of a picture. */
-const CUTS = [0, 0.272, 0.412, 0.492, 0.668, 1];
-
-const high = Math.round(HEIGHT * 1.2);
-const wide = Math.round((high * 3312) / 2480);
-const top = -24;
-const left = Math.round(WIDTH * 0.7 - wide / 2);
-
-const bands = await Promise.all(
-  PEOPLE.map(async ({ name, paper }, index) => {
-    const from = Math.max(0, Math.round(CUTS[index]! * high + top));
-    const to = index === PEOPLE.length - 1 ? HEIGHT : Math.round(CUTS[index + 1]! * high + top);
-    const person = await sharp(`public/assets/portraits/${name}-2200.avif`)
-      .resize(wide, high)
-      .extract({ left: 0, top: from - top, width: Math.min(wide, WIDTH - left), height: to - from })
-      .png()
-      .toBuffer();
-    const band = await sharp({ create: { width: WIDTH, height: to - from, channels: 3, background: paper } })
-      .composite([{ input: person, left, top: 0 }])
-      .png()
-      .toBuffer();
-    return { input: band, left: 0, top: from };
-  }),
-);
 
 const [, , boxWidth = 1, boxHeight = 1] = WORDMARK.viewBox.split(' ').map(Number);
-const letters = 400;
-const type = `<svg xmlns="http://www.w3.org/2000/svg" width="${letters}" height="${Math.round((letters * boxHeight) / boxWidth)}" viewBox="${WORDMARK.viewBox}">
-<path fill="#1b1c1a" fill-rule="evenodd" d="${WORDMARK.path}"/></svg>`;
+const letters = 370;
+const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
+<svg x="76" y="148" width="152" height="166" viewBox="0 0 200 218">
+<ellipse cx="100" cy="109" rx="95.5" ry="104.5" fill="none" stroke="#87532d" stroke-width="4.4"/>
+<svg x="45" y="21" width="110" height="176" viewBox="${CHARACTERS.viewBox}"><path fill="#87532d" fill-rule="evenodd" d="${CHARACTERS.path}"/></svg>
+</svg>
+<svg x="78" y="376" width="${letters}" height="${(letters * boxHeight) / boxWidth}" viewBox="${WORDMARK.viewBox}">
+<path fill="#211711" fill-rule="evenodd" d="${WORDMARK.path}"/></svg></svg>`;
 
-await sharp({ create: { width: WIDTH, height: HEIGHT, channels: 3, background: '#f1ede4' } })
-  .composite([...bands, { input: Buffer.from(type), left: 64, top: 290 }])
-  .jpeg({ quality: 86, mozjpeg: true })
+const high = HEIGHT;
+const wide = Math.round((high * 3840) / 1629);
+await sharp('public/assets/photos/hero.webp')
+  .resize(wide, high)
+  .extract({ left: wide - WIDTH - 85, top: 0, width: WIDTH, height: HEIGHT })
+  .composite([{ input: Buffer.from(logo), left: 0, top: 0 }])
+  .jpeg({ quality: 88, mozjpeg: true })
   .toFile('public/assets/images/og.jpg');

@@ -1,26 +1,26 @@
 import type { Metadata } from 'next';
-import { PageTurn } from '@/components/motion/PageTurn';
+import { Closing } from '@/components/Closing';
 import { Concerns } from '@/features/home/Concerns';
 import { Doctors } from '@/features/home/Doctors';
 import { Hero } from '@/features/home/Hero';
+import { Position } from '@/features/home/Position';
 import { Results } from '@/features/home/Results';
+import { Reviews } from '@/features/home/Reviews';
 import { Treatments } from '@/features/home/Treatments';
-import { Visit } from '@/features/home/Visit';
-import { Voices } from '@/features/home/Voices';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default function HomePage() {
   return (
     <>
-      <PageTurn />
       <Hero />
+      <Position />
       <Concerns />
       <Treatments />
       <Results />
-      <Voices />
+      <Reviews />
       <Doctors />
-      <Visit />
+      <Closing />
     </>
   );
 }

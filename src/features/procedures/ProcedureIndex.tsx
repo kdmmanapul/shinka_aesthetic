@@ -1,51 +1,26 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useDeferredValue, useId, useState } from 'react';
-import { Cutout } from '@/components/portrait/Cutout';
-import { CONCERN, SPOT } from '@/content/portraits';
-import { type GroupId, groups, type Procedure, proceduresIn } from '@/content/procedures';
+import { photo, type Picture } from '@/content/pictures';
+import { concerns, type GroupId, groups, type Procedure, proceduresIn } from '@/content/procedures';
 
 const matches = (procedure: Procedure, query: string) =>
   `${procedure.name} ${procedure.description}`.toLowerCase().includes(query);
 
-/** The picture of the concern, which moves closer to the place of the procedure pointed at. */
-function Swatch({ group, procedure }: { group: (typeof groups)[number]; procedure: Procedure | null }) {
-  const { picture: general, paper } = CONCERN[group.concern];
-  const legs = procedure?.place === 'legs';
-  const spot = procedure ? SPOT[procedure.place] : undefined;
-  const close = spot?.on === general ? spot : undefined;
-  return (
-    <div className={`swatch paper-${paper}`} aria-hidden="true">
-      {([general, 'legs'] as const).map((name) =>
-        name === general || group.id === 'hair-scalp' ? (
-          <div
-            key={name}
-            className={`figure figure-${name} swatch-picture`}
-            data-shown={(name === 'legs') === legs || undefined}
-          >
-            <Cutout
-              name={name}
-              sizes="50vw"
-              className="concern-picture"
-              style={
-                close && {
-                  transform: `scale(${close.zoom})`,
-                  transformOrigin: `${close.x * 100}% ${close.y * 100}%`,
-                }
-              }
-            />
-          </div>
-        ) : null,
-      )}
-    </div>
-  );
-}
+/** One photograph where each concern begins. */
+const CHAPTER: Partial<Record<GroupId, Picture>> = {
+  'facial-shape': 'front',
+  'body-contouring': 'body',
+  laser: 'skin',
+  'hair-scalp': 'hair',
+  wellness: 'wellness',
+};
 
 /** All 47 procedures on one page, with a filter that never hides them from search engines. */
 export function ProcedureIndex() {
   const [text, setText] = useState('');
-  const [pointed, setPointed] = useState<{ group: GroupId; procedure: Procedure } | null>(null);
   const query = useDeferredValue(text.trim().toLowerCase());
   const input = useId();
   const visible = groups
@@ -58,67 +33,83 @@ export function ProcedureIndex() {
 
   return (
     <>
-      <div className="field max-w-xl">
-        <label htmlFor={input}>Find a procedure</label>
-        <input
-          id={input}
-          type="search"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Nose, scars, lifting"
-          autoComplete="off"
-          className="text-lead"
-        />
-        <p className="text-soft" role="status">
-          {query ? `${total} ${total === 1 ? 'procedure' : 'procedures'}` : ''}
-        </p>
+      <div className="index-tools">
+        <div className="field">
+          <label htmlFor={input}>Find a procedure</label>
+          <input
+            id={input}
+            type="search"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="Nose, scars, lifting"
+            autoComplete="off"
+          />
+          <p className="sr-only" role="status">
+            {query ? `${total} ${total === 1 ? 'procedure' : 'procedures'}` : ''}
+          </p>
+        </div>
+        <nav aria-label="Concerns">
+          <ul className="flex flex-wrap gap-x-7 gap-y-1 lg:gap-x-9">
+            {concerns.map(({ id, name }) => (
+              <li key={id}>
+                <a
+                  href={`#${groups.find((group) => group.concern === id)!.id}`}
+                  className="nav-link inline-block"
+                  onClick={() => setText('')}
+                >
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
-      <div className="mt-10 lg:mt-16">
-        {visible.map((group) => (
-          <section
-            key={group.id}
-            id={group.id}
-            aria-labelledby={`${group.id}-title`}
-            className="grid scroll-mt-24 gap-x-12 gap-y-6 py-10 lg:grid-cols-12 lg:py-16"
-          >
-            <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-24">
-                <h2 id={`${group.id}-title`} className="max-w-[11em] font-display text-title">
-                  {group.title}
-                </h2>
-                <div className="mt-6 max-lg:hidden">
-                  <Swatch group={group} procedure={pointed?.group === group.id ? pointed.procedure : null} />
+      {visible.map((group) => (
+        <section
+          key={group.id}
+          id={group.id}
+          aria-labelledby={`${group.id}-title`}
+          className="index-group grid gap-x-12 gap-y-6 pt-16 lg:grid-cols-12 lg:pt-28"
+        >
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-[calc(var(--header)+2rem)]">
+              <h2 id={`${group.id}-title`} className="max-w-[11em] font-display text-title lg:text-[2.2rem]">
+                {group.title}
+              </h2>
+              {CHAPTER[group.id] && !query ? (
+                <div className="photo mt-7 aspect-[4/5] w-full max-w-[17rem] max-lg:hidden">
+                  <Image src={photo(CHAPTER[group.id]!)} alt="" fill sizes="18vw" quality={82} />
                 </div>
-              </div>
+              ) : null}
             </div>
-            <ul className="lg:col-span-8" onPointerLeave={() => setPointed(null)}>
-              {group.items.map((procedure) => (
-                <li key={procedure.slug} className="index-row">
-                  <Link
-                    href={`/procedures/${procedure.slug}`}
-                    onPointerEnter={() => setPointed({ group: group.id, procedure })}
-                    onFocus={() => setPointed({ group: group.id, procedure })}
-                    className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:items-baseline"
-                  >
-                    <span className="font-display text-[1.6rem] leading-snug">{procedure.name}</span>
-                    <span className="text-soft">{procedure.description}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        {total === 0 ? (
-          <p className="border-t border-ink/20 py-12 text-lead">
-            Nothing matches “{text}”.{' '}
-            <Link className="text-link" href="/consultation">
-              Describe your concern
-            </Link>{' '}
-            and the clinic will tell you what may suit it.
-          </p>
-        ) : null}
-      </div>
+          </div>
+          <ul className="lg:col-span-8">
+            {group.items.map((procedure) => (
+              <li key={procedure.slug} className="index-row">
+                <Link
+                  href={`/procedures/${procedure.slug}`}
+                  className="grid gap-x-10 gap-y-1.5 py-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:items-baseline"
+                >
+                  <span className="font-display text-[1.45rem] leading-snug">
+                    <span className="row-title">{procedure.name}</span>
+                  </span>
+                  <span className="text-soft">{procedure.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {total === 0 ? (
+        <p className="py-20 text-lead">
+          Nothing matches “{text}”.{' '}
+          <Link className="text-link" href="/consultation">
+            Describe your concern
+          </Link>{' '}
+          and the clinic will tell you what may suit it.
+        </p>
+      ) : null}
     </>
   );
 }

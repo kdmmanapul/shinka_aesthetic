@@ -2,18 +2,19 @@
 
 The website of SHINKA Cosmetic Surgery & Aesthetic Medicine, Aseana City, Parañaque.
 
-Next.js (App Router), React, TypeScript, Tailwind CSS and GSAP. There is no three.js and no WebGL on this branch.
+Next.js (App Router), React, TypeScript and Tailwind CSS. There is no three.js, no WebGL and no animation library on this branch. The few movements are CSS.
 
-## Two editions
+## Three editions
 
-The site exists in two editions. They share the content, the routes, the search data, the booking form and the clinic's own photographs. They differ in what the visitor sees.
+The site exists in three editions. They share the content, the routes, the search data, the booking form and the clinic's own photographs. They differ in what the visitor sees.
 
-| Edition        | Branch           | What it shows                                                                                          |
-| -------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| 3D Edition     | `main`           | One figure in a room, drawn live with three.js, and a sand garden in WebGL                             |
-| **2D Edition** | `feat/shinka-2d` | Five invented people in one position, cut into horizontal bands that slide like a children's flip-book |
+| Edition               | Branch             | What it shows                                                                                                    |
+| --------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 3D Edition            | `main`             | One figure in a room, drawn live with three.js, and a sand garden in WebGL                                       |
+| 2D Edition            | `feat/shinka-2d`   | Five invented people in one position, cut into horizontal bands that slide like a children's flip-book           |
+| **Simple 2D Edition** | `shinka-2d-simple` | One sunlit wall and one bronze oval mirror. What the mirror shows changes from page to page. Clean and practical |
 
-You are reading the 2D Edition. Merging this branch into `main` would replace the 3D Edition, so keep them as separate branches until one is chosen.
+You are reading the Simple 2D Edition. Merging this branch into `main` would replace the 3D Edition, so keep the branches separate until one is chosen.
 
 ## Run it
 
@@ -28,31 +29,34 @@ Open http://localhost:3000. No environment variables are needed to start.
 
 ## Commands
 
-| Command                                           | What it does                                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm dev`                                        | Development server                                                                  |
-| `pnpm build` then `pnpm start`                    | Production build and server                                                         |
-| `pnpm typecheck`                                  | TypeScript, strict                                                                  |
-| `pnpm lint`                                       | ESLint                                                                              |
-| `pnpm format`                                     | Prettier                                                                            |
-| `pnpm test`                                       | Playwright tests, desktop and mobile. Needs Google Chrome                           |
-| `pnpm test --update-snapshots`                    | Accepts new reference screenshots after an intended design change                   |
-| `pnpm assets:portraits`                           | Rebuilds the portraits and blink clips from `assets-source/portraits`. Needs ffmpeg |
-| `pnpm assets:og`                                  | Rebuilds the picture shown when a link is shared, from the portraits                |
-| `pnpm assets:images`, `:fonts`, `:logo`, `:icons` | Rebuild the other prepared assets from their sources                                |
+| Command                                           | What it does                                                                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                        | Development server                                                                                                |
+| `pnpm build` then `pnpm start`                    | Production build and server                                                                                       |
+| `pnpm typecheck`                                  | TypeScript, strict                                                                                                |
+| `pnpm lint`                                       | ESLint                                                                                                            |
+| `pnpm format`                                     | Prettier                                                                                                          |
+| `pnpm test`                                       | Playwright tests, desktop and mobile. Needs Google Chrome                                                         |
+| `pnpm test --update-snapshots`                    | Accepts new reference screenshots after an intended design change                                                 |
+| `pnpm assets:photos`                              | Rebuilds the pictures in `public/assets/photos` from `assets-source/photos`, and rewrites `src/content/mirror.ts` |
+| `pnpm assets:og`                                  | Rebuilds the picture shown when a link is shared, from the opening photograph                                     |
+| `pnpm assets:images`, `:fonts`, `:logo`, `:icons` | Rebuild the other prepared assets from their sources                                                              |
+
+After `pnpm assets:photos`, delete `.next/cache/images` and `.next/dev/cache/images`. `next/image` caches by URL, so old pictures stay until the cache is gone.
 
 ## Change the content
 
 Everything the clinic may want to edit is in `src/content`.
 
-| File            | Holds                                                                       |
-| --------------- | --------------------------------------------------------------------------- |
-| `clinic.ts`     | Address, hours, phone, email, links, payment methods                        |
-| `procedures.ts` | The 47 procedures, their groups, descriptions and downtime                  |
-| `stories.ts`    | Results, reviews, featured treatments                                       |
-| `doctors.ts`    | Both doctors                                                                |
-| `philosophy.ts` | Manifesto and stages of care                                                |
-| `portraits.ts`  | Which person or picture belongs to which page, tab and procedure (see docs) |
+| File            | Holds                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `clinic.ts`     | Address, hours, phone, email, links, payment methods                                         |
+| `procedures.ts` | The 47 procedures, their groups, descriptions and downtime, and the note about illustrations |
+| `stories.ts`    | Results, reviews, featured treatments                                                        |
+| `doctors.ts`    | Both doctors                                                                                 |
+| `philosophy.ts` | Position, manifesto and stages of care                                                       |
+| `pictures.ts`   | Which photograph belongs to which concern, and what the mirror shows on each procedure page  |
+| `mirror.ts`     | Measured outline of the mirror. Written by `scripts/build-photos.ts`: do not edit by hand    |
 
 Pages, structured data, the sitemap and the booking form all read from these files.
 
@@ -65,6 +69,6 @@ site send requests itself, set the variables in [.env.example](.env.example) and
 ## Documents
 
 - [docs/research.md](docs/research.md): what was found, and what the clinic still needs to confirm
-- [docs/creative-direction.md](docs/creative-direction.md): the idea of the 2D Edition, and the rules that keep it consistent
-- [docs/assets.md](docs/assets.md): every asset, its source and its licence, and how the people were made
+- [docs/creative-direction.md](docs/creative-direction.md): the idea of the Simple 2D Edition, and the rules that keep it consistent
+- [docs/assets.md](docs/assets.md): every asset, its source and its licence, and how the pictures were made
 - [docs/technical.md](docs/technical.md): architecture, deployment, redirects, test results, known limits

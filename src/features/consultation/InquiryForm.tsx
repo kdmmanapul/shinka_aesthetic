@@ -109,7 +109,7 @@ export function InquiryForm({ delivers }: { delivers: boolean }) {
           setEditing(false);
           startTransition(() => submit(data));
         }}
-        className="grid gap-x-10 gap-y-8 sm:grid-cols-2"
+        className="grid gap-x-8 gap-y-7 sm:grid-cols-2"
       >
         <Field name="name" label="Full name" error={errors.name}>
           {(props) => <input {...props} autoComplete="name" required defaultValue={values?.name} />}
@@ -262,7 +262,7 @@ function Handoff({ message, failed, onEdit }: { message: string; failed: boolean
         </a>
         . <span role="status">{copied ? 'Copied.' : ''}</span>
       </p>
-      <blockquote className="mt-10 border-t border-ink/25 pt-6 whitespace-pre-line">{message}</blockquote>
+      <blockquote className="mt-10 border-t border-line pt-6 whitespace-pre-line">{message}</blockquote>
       <button type="button" className="text-link mt-6 min-h-11" onClick={onEdit}>
         Change the details
       </button>

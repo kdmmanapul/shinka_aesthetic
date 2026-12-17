@@ -1,3 +1,9 @@
+/** The clinic's position, word for word from its About page. */
+export const position = [
+  'We don’t change who you are.',
+  'We thoughtfully refine who you’ve always been.',
+] as const;
+
 /** The Shinka Manifesto, word for word from the clinic's About page. */
 export const manifesto = [
   'Beauty should never erase identity.',

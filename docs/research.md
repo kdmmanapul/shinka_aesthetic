@@ -1,6 +1,6 @@
 # Research
 
-Done on 16 and 17 December 2026. The research is shared by both editions of the site: the 3D Edition on `main` and the 2D Edition on `feat/shinka-2d`.
+Done on 16 and 17 December 2026. The research is shared by all three editions of the site: the 3D Edition on `main`, the 2D Edition on `feat/shinka-2d` and the Simple 2D Edition on `shinka-2d-simple`.
 
 ## To confirm before launch
 
@@ -27,13 +27,13 @@ All working addresses are kept. The broken ones now redirect. See [technical.md]
 - The seigaiha wave pattern, used behind its result graphics.
 - Reviews that repeat the same words: natural, explained, not pushy.
 
-None of it was connected. The 3D Edition builds on all four. The 2D Edition builds on the name and its mark, the position, and the words of the reviews. It does not use the wave pattern.
+None of it was connected. The 3D Edition builds on all four. The 2D Edition builds on the name and its mark, the position, and the words of the reviews. The Simple 2D Edition builds on the same three. The oval of the mark becomes the mirror, and the position is the sentence the mirror shows. It does not use the wave pattern.
 
 ## Visitors
 
 | They want to know              | Where the site answers                                |
 | ------------------------------ | ----------------------------------------------------- |
-| Will I still look like myself? | The first sentence, the manifesto, the results        |
+| Will I still look like myself? | The mirror, the manifesto, the results                |
 | Do you do what I need?         | Concern map on the home page, searchable index of 47  |
 | How long is recovery?          | Every procedure page                                  |
 | Who will treat me?             | Doctors, on the home page and About                   |
@@ -49,3 +49,7 @@ Four references were studied for principles only. No code, layout or asset was t
 | Kamiwada           | One persistent world, lit by the time of day                     |
 | Meng To Sketchbook | A single tactile object holds attention better than many effects |
 | Sylva              | Type can belong to a scene instead of sitting on top of it       |
+
+## References studied for the Simple 2D Edition
+
+Five references were studied for principles only: LYMA, Skin Laundry, Aman, Lanserhof and Augustinus Bader. The question was how premium clinics, skincare brands and hotels use large calm photographs, few words, white space and one clear action. No code, layout or asset was taken from them.

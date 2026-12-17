@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ContactList } from '@/components/ContactList';
+import { Closing } from '@/components/Closing';
 import { JsonLd } from '@/components/JsonLd';
-import { Footer } from '@/components/layout/Footer';
-import { InRegister } from '@/components/motion/InRegister';
-import { Opening } from '@/components/portrait/Opening';
+import { CHARACTERS } from '@/components/logo-paths';
+import { Opening } from '@/components/mirror/Opening';
 import { manifesto } from '@/content/philosophy';
-import { NameMeaning } from '@/features/about/NameMeaning';
 import { DoctorProfiles } from '@/features/doctors/DoctorProfiles';
 import { doctorsSchema } from '@/lib/schema';
 
@@ -21,52 +18,65 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={doctorsSchema()} />
-      <Opening paper="rose" view={{ picture: 'elder', x: 0.5, y: 0.5, zoom: 1.2, at: 0.76 }}>
-        <InRegister as="h1" immediate className="max-w-[9.5em] font-display text-opening">
+      <Opening view={{ picture: 'front', x: 0.5, y: 0.5, zoom: 1 }}>
+        <h1 className="max-w-[10em] font-display text-opening">
           A quieter standard of care, led by surgical judgment.
-        </InRegister>
-        <p className="mt-6 max-w-[26em] text-lead">
+        </h1>
+        <p className="mt-6 max-w-[27em] text-lead">
           At SHINKA, cosmetic surgery and aesthetic medicine are approached with precision and purpose,
           preserving identity while enhancing natural harmony.
         </p>
       </Opening>
 
-      <NameMeaning />
-
-      <section data-tone="light" className="bg-chalk" aria-labelledby="manifesto">
-        <h2 id="manifesto" className="gutter pb-8 font-display text-title lg:pb-12">
-          The Shinka manifesto
-        </h2>
-        <ul>
-          {manifesto.map((line, index) => (
-            <li
-              key={line}
-              className={`paper-${(['mist', 'rose', 'celadon', 'straw'] as const)[index]} gutter py-9 font-display text-heading lg:py-14`}
-            >
-              {line}
-            </li>
-          ))}
-        </ul>
+      <section
+        className="grid items-center gap-x-12 gap-y-12 gutter section lg:grid-cols-12"
+        aria-labelledby="name"
+      >
+        <svg
+          viewBox={CHARACTERS.viewBox}
+          className="w-40 text-bronze lg:col-span-3 lg:col-start-2 lg:w-full lg:max-w-[19rem]"
+          aria-hidden="true"
+        >
+          <path fill="currentColor" fillRule="evenodd" d={CHARACTERS.path} />
+        </svg>
+        <div className="lg:col-span-6 lg:col-start-7">
+          <h2 id="name" className="font-display text-heading">
+            What the name means
+          </h2>
+          <p className="mt-6 max-w-[29em] text-lead">
+            Shinka is the Japanese word for evolution, written 進化. The first character means to move
+            forward. The second means to become. We read it as a quiet idea: not a different person, but the
+            same one, further along.
+          </p>
+        </div>
       </section>
 
-      <section id="doctors" data-tone="light" className="bg-chalk pb-24 lg:pb-36" aria-label="Our doctors">
+      <section className="bg-plaster gutter section" aria-labelledby="manifesto">
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12">
+          <h2 id="manifesto" className="text-lead lg:col-span-4 lg:pt-3">
+            The Shinka manifesto
+          </h2>
+          <ul className="lg:col-span-8">
+            {manifesto.map((line) => (
+              <li
+                key={line}
+                className="index-row py-6 font-display text-[clamp(1.7rem,2vw+1rem,3rem)] leading-[1.2] tracking-[-0.02em] lg:py-9"
+              >
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="doctors" className="gutter section" aria-labelledby="doctors-title">
+        <h2 id="doctors-title" className="mb-12 font-display text-heading lg:mb-20">
+          Our doctors
+        </h2>
         <DoctorProfiles detailed />
       </section>
 
-      <div data-tone="dark" className="bg-wine gutter pt-16 text-chalk lg:pt-28">
-        <section className="grid gap-x-12 gap-y-12 lg:grid-cols-12" aria-labelledby="meet">
-          <div className="lg:col-span-5">
-            <InRegister id="meet" className="font-display text-heading">
-              Meet us in person.
-            </InRegister>
-            <Link href="/consultation" className="button mt-8">
-              Book a consultation
-            </Link>
-          </div>
-          <ContactList className="sm:grid-cols-2 lg:col-span-6 lg:col-start-7" />
-        </section>
-        <Footer />
-      </div>
+      <Closing />
     </>
   );
 }

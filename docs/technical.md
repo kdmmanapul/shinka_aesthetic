@@ -1,67 +1,74 @@
 # Technical notes
 
-This is the 2D Edition, on the branch `feat/shinka-2d`. It has no three.js, no WebGL and no canvas. The 3D Edition on `main` has them. Both share `src/content`, the routes, the search data and the booking form.
+This is the Simple 2D Edition, on the branch `shinka-2d-simple`. It has no three.js, no WebGL, no canvas, no video and no animation library. The 3D Edition on `main` and the 2D Edition on `feat/shinka-2d` have their own. All three share `src/content`, the routes, the search data and the booking form.
 
 ## Structure
 
-| Path                      | Holds                                                                       |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `src/app`                 | Routes and `globals.css`. Every page is prerendered as static HTML          |
-| `src/content`             | All text and facts, typed. `portraits.ts` maps pages and places to pictures |
-| `src/features`            | Page sections: `home`, `about`, `procedures`, `doctors`, `consultation`     |
-| `src/components/portrait` | `Cutout`, `Blink` and `Opening`: the people                                 |
-| `src/components/motion`   | `InRegister`, `BandEdge` and `PageTurn`                                     |
-| `src/components/layout`   | Header with the menu, footer, logo, smooth scrolling                        |
-| `src/lib`                 | GSAP setup, opening hours, structured data, small hooks                     |
-| `scripts`                 | Asset preparation. Not part of the build                                    |
-| `assets-source`           | Originals: the clinic's photographs and the generated portraits             |
-| `tests`                   | Playwright                                                                  |
+| Path                    | Holds                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/app`               | Routes and `globals.css`. Every page is prerendered as static HTML                                  |
+| `src/content`           | All text and facts, typed. `pictures.ts` maps places to photographs, `mirror.ts` holds measurements |
+| `src/features`          | Page sections: `home`, `procedures`, `doctors`, `consultation`                                      |
+| `src/components/mirror` | `Sheet` and `Opening`: the wall and the mirror                                                      |
+| `src/components`        | `Closing` (the evening wall and the booking question), `ContactList`, `JsonLd`, logo paths          |
+| `src/components/layout` | Header with the menu, footer, logo, the "open now" line                                             |
+| `src/lib`               | Opening hours, structured data                                                                      |
+| `scripts`               | Asset preparation. Not part of the build                                                            |
+| `assets-source`         | Originals: the clinic's photographs and the generated masters in `photos`                           |
+| `tests`                 | Playwright                                                                                          |
 
-## The people and the bands
+Only a few parts run in the browser as React: the header (its menu), the "open now" line, the booking form, the procedure filter and the error page. Everything else is HTML from the server. `package.json` has no `gsap`, `@gsap/react` or `lenis`, so the page ships less JavaScript.
 
-Five invented people were photographed in exactly the same position, so any horizontal band of one fits any other. See [creative-direction.md](creative-direction.md) for the idea.
+## The wall and the mirror
 
-- **`.band` and `.sheet`** (in `globals.css`). A stage is a size container. Each band is a window from `--from` to `--to`, and the sheet inside it is as large as the whole stage. Every band shows its own slice of the same sheet, so the slices meet at any screen size. Every other band moves the opposite way (`--dir`).
-- **`Cutout`** draws one picture as a plain `img` with a `srcset` of AVIF files. They are already encoded in every width needed, so the Next.js image optimiser is not used for them. The clinic's own photographs do use it.
-- **`Blink`** lays a short clip over the eyes of a still. It loads only when it is about to play, and plays only when motion is allowed.
-- **`Opening`** is the top of every inner page. It takes a paper colour and a `view`, or five people for the mixed face on the 404 page.
-- **`portraits.ts`** holds the data: which paper belongs to which person, which picture belongs to which concern (`CONCERN`), what moves closer when a procedure is pointed at (`SPOT`), and the picture at the top of each procedure page (`VIEW`).
-- **`Hero`** (home) is a flip-book. GSAP and ScrollTrigger scrub a timeline while the stage is pinned. With motion allowed, `.flip` is 480svh high. Without motion it is one portrait and the manifesto follows as a list. A quiet "Scroll down" link in the opening leads to the concerns section.
-- **`Concerns`** (home) keeps the picture of the chosen concern and the one before it. CSS slides one in and the other out, band by band.
-- **`Treatments`** (home) is a plain list of six. Each shows its name, type and description at all times. On wide screens one picture beside the list (`.remedy-stage`) shows the product pointed at, and changes in bands. On phones each item (`.remedy`) has its own small picture. Skinfill Bacio has no usable photograph, so it shows the clinic's mark on a coloured plate.
-- **The generated-faces line** is `PORTRAIT_NOTE` in `src/content/procedures.ts`, shown once in the footer of every page. Do not repeat it elsewhere.
-- **`Visit`** (home) is the closing line-up. GSAP scrubs a `--shift` variable on each strip.
-- **`InRegister`** cuts a heading in three. The server sends plain text, and plain text is what remains once the heading has settled. With `immediate`, it moves only when the visitor arrives from another page (`src/lib/visit.ts`).
-- **`BandEdge`** and the footer wordmark use CSS scroll timelines (`view-timeline`, `animation-timeline`), not JavaScript. Browsers without scroll timelines get straight edges.
+See [creative-direction.md](creative-direction.md) for the idea.
 
-### Page change
+- **`.wall` and `.sheet`** (in `globals.css`). A wall is a size container. A sheet is one photograph, as tall as the wall (`--h`) and as wide as its ratio needs (`--ratio`, 2.3573 for the wide pictures). `--cx` says where the mirror is on the photograph, and `--stand` where it should stand in the window. The sheet is placed so that the mirror stands there, and never further than the edge of the photograph. A window wider than the sheet shows white on the left, which is why the photograph fades out there with a mask.
+- **Phones.** Under 640 px the sheet uses the tall crop of each photograph (`hero-tall`, `mirror-tall`, `mirror-empty-tall`, `evening-tall`, ratio 0.95) and `--cx-tall`. The same boxes are given for both crops, and CSS picks the one on screen.
+- **`Sheet`** draws one photograph as a `<picture>`. Phones get the tall crop. It uses `getImageProps` from `next/image`, so the pictures are resized by Next.js. With `eager`, the picture loads at high priority. Without it, it is lazy.
+- **`Opening`** is the top of the procedure pages, About and the 404 page. Given a `view`, it puts a photograph behind the glass of `mirror` (the frame, with a transparent glass) and places it so that the point of interest is in the middle of the glass. Without a view, it shows `mirror-empty` (an empty mirror).
+- **`pictures.ts`** holds the data: which photograph belongs to each concern, how wide it is in the row on the home page (`CONCERN`), and what the mirror shows on each procedure page (`VIEW`: a photograph, a point on it, and how close). Intimate procedures have a general view with no close-up.
+- **`mirror.ts`** is written by `scripts/build-photos.ts`: the outline of the mirror in the opening photograph, and where the glass is in `mirror`. Do not edit it by hand.
+- **`Closing`** is the evening wall with the booking question, at the end of the home, services, about and procedure pages. On a procedure page its question is already answered. It is not on the consultation or 404 pages.
+- **The consultation page** has its own layout: the empty mirror in a strip above the form on small screens, and beside the form (sticky) from 1024 px.
+- **The services page** has no wall. It shows a heading and the index, with one photograph where each concern begins.
+- **The illustrations line** is `PORTRAIT_NOTE` in `src/content/procedures.ts`, shown once in the footer of every page. Do not repeat it elsewhere.
 
-The next page arrives in five bands by a view transition. Two details are easy to break.
+### The opening
 
-1. **`PageTurn` must stand outside any element in a page.** It is a `ViewTransition` from React. React ignores a `ViewTransition` placed inside another element. `src/app/page.tsx` renders it as the first child of a fragment, and `Opening` does the same. Keep it that way in every new page.
-2. **`globals.css` gives the root its own `view-transition-name`, with `!important`.** Without it, React names the root `none` and shrinks the layer, which cancels the snapshot of the whole page. The same block also forces `::view-transition` to full size. The old page does not animate. The new page is clipped with a `clip-path` animation named `page-turn`, cut where the portrait at the top of an inner page is cut.
-
-Browsers without view transitions get a plain page change. With reduced motion, animation durations drop to almost nothing and the page still changes. A test counts exactly one view transition on a menu click.
-
-Next.js docs for this are in `node_modules/next/dist/docs/app/guides/view-transitions.md`.
+The home page starts as the oval of the mark. `Hero` builds a CSS `clip-path` polygon from the measured outline of the mirror in `mirror.ts`, and a second polygon of the same points grown around its own middle (6.2 times on wide screens, 2.8 on phones). Both have the same number of points, so CSS can go from one to the other. `open-room` takes 1.7 s, after 0.35 s. It runs only with `prefers-reduced-motion: no-preference`. With reduced motion, no clip is applied and the room is simply there. It needs no JavaScript.
 
 ### Change a picture
 
-- **A procedure's view:** set `place` in `src/content/procedures.ts`, then check `VIEW` and `SPOT` in `src/content/portraits.ts`. Places with no `SPOT` entry keep the general view, which is right for intimate procedures.
-- **A person or a picture:** put the new `.webp` (and `.mp4` for a blink) in `assets-source/portraits`, keep the head in the same position, and run `pnpm assets:portraits`. It needs ffmpeg. Set `FFMPEG` if it is not on the PATH. The eye position used for the blink crop is the `EYES` constant in the script.
-- **The shared-link picture:** `pnpm assets:og` rebuilds `public/assets/images/og.jpg` from the portraits.
+- **What the mirror shows on a procedure:** set `place` in `src/content/procedures.ts`, then check its entry in `VIEW` in `src/content/pictures.ts`. Places that show the general view are right for intimate procedures.
+- **A photograph, or a new one:** put the master `.webp` in `assets-source/photos` and run `pnpm assets:photos`. A new person needs an entry in `PICTURES` and `VIEW` in `pictures.ts`. If the mirror moves in the opening photograph, the script finds it again. Its starting points for the search are in the script.
+- **The shared-link picture:** `pnpm assets:og` rebuilds `public/assets/images/og.jpg` from `hero.webp`.
+- **The image cache:** `next/image` caches by URL. After `pnpm assets:photos`, delete `.next/cache/images` and `.next/dev/cache/images`, or the old pictures stay.
 
 ## Motion
 
-GSAP and ScrollTrigger drive the home page opening and the closing line-up. Lenis smooths wheel scrolling only. Touch scrolling is native, and reduced motion skips Lenis. Everything else is CSS: transitions, scroll timelines and the view transition. Every movement that is not essential runs only under `prefers-reduced-motion: no-preference`.
+CSS only. Nothing animates except the opening and a few small things:
+
+- The opening room (`clip-path`).
+- Photographs settling as they scroll into view, and the header hairline. These use scroll-driven animations behind `@supports`.
+- The recovery lines on procedure pages growing, the menu fading in, the "Scroll down" line, and hover and press states.
+
+Every movement runs only under `prefers-reduced-motion: no-preference`, except hover and press.
 
 How the page protects itself:
 
-- Headings are real HTML, visible before any script runs. A small inline script adds the class `js` to the page, and CSS sets up motion only when that class is there.
-- With reduced motion, nothing slides, the hero does not pin, and its manifesto lines appear as a list.
-- Without view transitions or scroll timelines, the page changes at once and section edges are straight.
-- A blink the browser refuses to play leaves the still, which is enough.
+- Headings and text are real HTML, visible before any script runs. The home page can be read with JavaScript off.
+- With reduced motion, nothing moves.
+- Without scroll-driven animations, photographs and the header stay still.
 - Type over a picture is checked against the rendered pixels by the tests.
+
+The "Scroll down" link (`.hero-cue`) is shown only on wide screens in landscape that are at least 640 px tall. It goes to the two sentences under the opening. On phones, the next words already show.
+
+Next.js carries the 404 page inside every other page, and React preloads every picture in it that is not lazy. The 404 page's picture (`mirror-empty`) is lazy, and so is the evening picture in `Closing`. Keep them lazy, or every page downloads them first. A test checks that `mirror-empty` is not requested on a procedure page.
+
+## Fonts
+
+Zen Old Mincho (400) for headings, Zen Kaku Gothic New (400 and 500) for text. `scripts/build-fonts.ts` downloads them from the Google Fonts repository and subsets them to Latin: about 42 KB in all. The two used for first paint are preloaded. Stand-ins named `Mincho Fallback` and `Gothic Fallback` are sized to match, so the swap does not move the layout.
 
 ## Environment variables
 
@@ -84,6 +91,8 @@ All except `NEXT_PUBLIC_SITE_URL` stay on the server. Pages are static, so redep
 
 Nothing is stored on the site, and request details never reach the logs. A hidden field stops simple spam bots.
 
+The question at the end of most pages ("What would you like to improve?", then "Start booking") opens the form with the procedure already chosen.
+
 The WhatsApp option assumes that +63 960 649 6914 is active on WhatsApp, as the old site does.
 
 ## Deploy to Vercel
@@ -96,7 +105,7 @@ Nothing has been deployed.
 4. Point shinka.ph at the project, and redirect shinkaclinicph.net to it path by path. The paths are the same.
 5. Submit `/sitemap.xml` in Google Search Console.
 
-If both editions stay alive, deploy each branch as its own project or preview, and choose one for shinka.ph.
+If the editions stay alive, deploy each branch as its own project or preview, and choose one for shinka.ph.
 
 ## Redirects
 
@@ -124,37 +133,35 @@ Public guidance on design quality was read, and none of it is installed as a too
 
 Run with `pnpm test`. It builds the site and serves it on port 3217. Desktop and mobile run every test unless a test says otherwise.
 
-- `site.spec.ts`: all 47 procedure pages, redirects, 404, sitemap and robots, internal links, one heading and no sideways scroll on each page, structured data, the home page without JavaScript, the procedure filter, concern tabs with the arrow keys, the header and the menu.
-- `booking.spec.ts`: a booking from a procedure to a finished request, error messages, Sundays, and the contact links.
+- `site.spec.ts`: all 47 procedure pages, redirects, the 404 page, sitemap and robots, internal links, one heading and no sideways scroll on each page, structured data, the home page without JavaScript, the procedure filter, each concern on the home page leading to its place in the index, and the header: the booking button stays in reach, the current page is marked on wide screens, and the menu on phones.
+- `booking.spec.ts`: a booking from a procedure to a finished request, error messages, Sundays, the question at the end of a page handing its choice to the form, and the contact links.
 - `experience.spec.ts`: axe rules for WCAG 2.2 AA, contrast of type over pictures measured from rendered pixels, the skip link, and screenshots with reduced motion.
-- `bands.spec.ts`: each tab shows its picture, pointing at or focusing a procedure brings its place closer, intimate procedures show no close-up, one view transition per page change, no canvas and no WebGL files, the footer line says the portraits are illustrations, patient photographs carry no filter, clip or transform, and the hero with reduced motion.
+- `mirror.spec.ts`: the mirror shows the right photograph on five procedure pages, intimate procedures get no close-up, the room opens with motion and is simply there without it, the 404 picture is not loaded inside other pages, "Scroll down" leads to the clinic's two sentences, no canvas, video, three.js or animation library on three pages, the footer line about illustrations appears once, and patient photographs are shown whole with no filter, clip, mask or transform.
 
-## Test results, 17 December 2026
+## Test results
 
-Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
+17 December 2026. Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
 
-Playwright: 123 passed, 3 skipped because they apply to one screen type only.
+Playwright: 105 passed, 5 skipped because they apply to one screen type only.
 
-The home page and the main inner pages were also checked by eye at sizes from 320 to 2400 px wide, and a phone held sideways.
+The pages were also checked by eye from 320 to 2500 px wide, and on a phone-sized screen held sideways.
 
 ### Speed
 
 Lab measurements in Chrome on a desktop PC, from the local production server. "Mobile" is the same PC with a phone-sized window, a 4x slower processor and a slow 4G connection.
 
-| Page         | Largest paint, desktop | Largest paint, mobile | Layout shift |
-| ------------ | ---------------------- | --------------------- | ------------ |
-| Home         | 0.5 s                  | 2.0 s                 | 0            |
-| Services     | 0.1 s                  | 0.8 s                 | 0            |
-| About        | 0.1 s                  | 0.8 s                 | 0            |
-| Consultation | 0.1 s                  | 1.9 s                 | 0            |
-| Rhinoplasty  | 0.2 s                  | 1.5 s                 | 0            |
-| Liposuction  | 0.1 s                  | 1.9 s                 | 0            |
+| Page         | Largest paint, desktop | Largest paint, mobile | First view, mobile |
+| ------------ | ---------------------- | --------------------- | ------------------ |
+| Home         | 0.5 s                  | 1.1 s                 | 376 KB             |
+| Services     | 0.1 s                  | 0.8 s                 | 291 KB             |
+| About        | 0.1 s                  | 0.9 s                 | 319 KB             |
+| Consultation | 0.1 s                  | 0.8 s                 | 284 KB             |
+| Rhinoplasty  | 0.1 s                  | 0.9 s                 | 370 KB             |
+| Liposuction  | 0.1 s                  | 0.9 s                 | 358 KB             |
 
-Slowest response to a tap or click on the home page: 16 ms desktop, 80 ms mobile. The first view of a page downloads 0.4 to 0.9 MB.
+Layout shift stays at or below 0.0012 everywhere. Opening the menu on the slowed phone responds in 40 ms. Targets were 2.5 s, 0.1 and 200 ms. Real visitors' figures will differ, so watch them after launch.
 
-Targets were 2.5 s, 0.1 and 200 ms. Real visitors' figures will differ, so watch them after launch.
-
-Next.js carries the 404 page inside every other page, and React preloads every picture in it that is not lazy. Keep the pictures of the 404 page lazy, or every page downloads them first.
+The home page holds back its first picture on purpose: the mirror opens into the room in 1.7 seconds.
 
 ## Known limits
 
@@ -167,5 +174,7 @@ Next.js carries the 404 page inside every other page, and React preloads every p
 - Delivery through Resend has not been tested, because it needs an account.
 - The form asks for a preferred date. It does not check the clinic's calendar.
 - Reference screenshots in `tests` were made on Windows. Other systems need their own: run `pnpm test --update-snapshots` there once.
-- The portraits and blink clips weigh about 2.3 MB in all. Only the pictures near the screen load first, but on a slow connection later pictures take a moment.
-- The home page pins its first screen for about four screens of scrolling. Check it on a real phone and with a keyboard before launch.
+- The photographs in `public/assets/photos` weigh about 3 MB on disk. Visitors get resized versions, but on a slow connection the larger ones take a moment.
+- The wall and the mirror are generated pictures. They are not the clinic. The clinic has no photographs of its interior.
+- Skinfill Bacio has no usable photograph and shows the clinic's mark.
+- The Higgsfield plan used for the pictures may not cover commercial use. Confirm it.

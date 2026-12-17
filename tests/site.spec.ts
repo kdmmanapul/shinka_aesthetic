@@ -32,9 +32,9 @@ test.describe('addresses', () => {
   test('unknown addresses answer 404 with a way back', async ({ page }) => {
     const response = await page.goto('/procedures/not-a-procedure');
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: 'This page is out of place.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'There is nothing to see here.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'See procedures' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back to the start' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to the start', exact: true })).toBeVisible();
   });
 
   test('the sitemap lists every page and robots.txt points to it', async ({ request }) => {
@@ -100,12 +100,17 @@ test.describe('pages', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    for (const text of ['We don’t change', 'Dr. Kristina Joy W. Caras', '5201 Luz Drive']) {
+    for (const text of [
+      'Refined with care.',
+      'We don’t change who you are.',
+      'Choose what you want to improve.',
+      'Skinfill Bacio',
+      'Fresh result, still looks like me.',
+      'Dr. Kristina Joy W. Caras',
+      '5201 Luz Drive',
+    ]) {
       await expect(page.getByText(text).first()).toBeVisible();
     }
-    // The manifesto lines follow as a plain list.
-    for (const line of ['Beauty should never erase identity.', 'Natural results age beautifully.'])
-      await expect(page.locator('.flip-plain').getByText(line)).toBeVisible();
     await context.close();
   });
 });
@@ -123,45 +128,61 @@ test.describe('finding a procedure', () => {
     await expect(page.locator('.index-row')).toHaveCount(47);
   });
 
-  test('concern tabs work with the arrow keys', async ({ page }) => {
-    await page.goto('/');
-    const face = page.getByRole('tab', { name: 'Face' });
-    await face.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('tab', { name: 'Body' })).toBeFocused();
-    await expect(
-      page.getByRole('tabpanel', { name: 'Body' }).getByRole('link', { name: 'Liposuction' }),
-    ).toBeVisible();
-    await page.keyboard.press('End');
-    await expect(page.getByRole('tab', { name: 'Wellness' })).toHaveAttribute('aria-selected', 'true');
+  test('each concern on the home page leads to its place in the index', async ({ page }) => {
+    for (const name of ['Face', 'Body', 'Skin', 'Hair', 'Wellness']) {
+      await page.goto('/');
+      const concern = page
+        .locator('#concerns')
+        .getByRole('listitem')
+        .filter({
+          has: page.getByRole('heading', { name, exact: true }),
+        });
+      const all = concern.getByRole('link', { name: /^All \d+/ });
+      const id = (await all.getAttribute('href'))!.split('#')[1]!;
+      await all.click();
+      await expect(page).toHaveURL(`/services#${id}`);
+      await expect(page.locator(`[id="${id}"]`).getByRole('heading').first()).toBeInViewport();
+    }
   });
 });
 
 test.describe('header', () => {
-  test('steps aside on the way down and returns on the way up', async ({ page }) => {
-    await page.goto('/about-us');
-    const header = page.locator('.site-header');
-    await page.evaluate(() => document.fonts.ready);
-    // The header only listens to scrolling once the page has hydrated.
-    await page.waitForLoadState('networkidle');
-    await page.evaluate(() => window.scrollTo(0, 900));
-    await expect(header).toHaveAttribute('data-place', 'away');
-    await page.evaluate(() => window.scrollTo(0, 600));
-    await expect(header).toHaveAttribute('data-place', 'back');
+  test('stays in reach, with the booking button, all the way down', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.scrollTo(0, 3000));
+    const book = page.locator('.site-header').first().getByRole('link', { name: 'Book a consultation' });
+    await expect(book).toBeInViewport();
+    await book.click();
+    await expect(page).toHaveURL('/consultation');
+  });
+
+  test('wide screens show every page at once and mark the current one', async ({ page }) => {
+    test.skip(test.info().project.name === 'mobile', 'Small screens have the menu');
+    await page.goto('/services');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link')).toHaveText(['Procedures', 'Results', 'Doctors', 'About']);
+    await expect(nav.getByRole('link', { name: 'Procedures' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
   });
 
   test('the menu opens, lists the pages, closes with Escape and returns focus', async ({ page }) => {
+    test.skip(test.info().project.name === 'desktop', 'Wide screens have no menu');
     await page.goto('/');
     const open = page.getByRole('button', { name: 'Menu' });
     await open.click();
     const menu = page.getByRole('dialog', { name: 'Menu' });
     await expect(menu).toBeVisible();
-    for (const name of ['Procedures', 'Results', 'About and doctors', 'Visit', 'Book a consultation']) {
-      await expect(menu.getByRole('link', { name })).toBeVisible();
+    for (const name of ['Procedures', 'Results', 'Doctors', 'About', 'Book a consultation', 'Call']) {
+      await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(open).toBeFocused();
+    // A link to the page that is already open has to close the menu as well.
+    await open.click();
+    await menu.getByRole('link', { name: 'Results' }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#results')).toBeInViewport();
     await open.click();
     await menu.getByRole('link', { name: 'Procedures' }).click();
     await expect(page).toHaveURL('/services');

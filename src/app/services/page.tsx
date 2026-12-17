@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { Footer } from '@/components/layout/Footer';
-import { InRegister } from '@/components/motion/InRegister';
-import { Opening } from '@/components/portrait/Opening';
+import { Closing } from '@/components/Closing';
 import { procedures } from '@/content/procedures';
 import { ProcedureIndex } from '@/features/procedures/ProcedureIndex';
 
@@ -14,21 +12,19 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <Opening paper="lilac" view={{ picture: 'curls', x: 0.5, y: 0.5, zoom: 1.2, at: 0.75 }}>
-        <InRegister as="h1" immediate className="max-w-[9em] font-display text-opening">
-          A complete treatment menu, edited with intention.
-        </InRegister>
-        <p className="mt-6 max-w-[25em] text-lead">
-          {procedures.length} procedures, arranged by the concern you want to improve. Every plan starts with
-          a consultation.
-        </p>
-      </Opening>
-      <div data-tone="light" className="bg-chalk gutter pt-14 pb-24 lg:pt-24 lg:pb-32">
+      <div className="gutter pt-12 pb-[clamp(5rem,9.5vw,10.5rem)] lg:pt-24">
+        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
+          <h1 className="max-w-[11em] font-display text-opening lg:col-span-8">
+            A complete treatment menu, edited with intention.
+          </h1>
+          <p className="max-w-[25em] self-end text-lead lg:col-span-4 lg:pb-2">
+            {procedures.length} procedures, arranged by the concern you want to improve. Every plan starts
+            with a consultation.
+          </p>
+        </div>
         <ProcedureIndex />
       </div>
-      <div data-tone="dark" className="bg-wine gutter pt-6 text-chalk">
-        <Footer />
-      </div>
+      <Closing />
     </>
   );
 }

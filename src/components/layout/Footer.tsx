@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import { WORDMARK } from '@/components/logo-paths';
+import { ContactList } from '@/components/ContactList';
 import { clinic } from '@/content/clinic';
 import { PORTRAIT_NOTE } from '@/content/procedures';
+import { Mark, Wordmark } from './Logo';
+import { MAIN } from './nav';
 
 const SOCIAL = [
   { href: clinic.links.facebook, label: 'Facebook' },
@@ -9,44 +11,47 @@ const SOCIAL = [
   { href: clinic.links.tiktok, label: 'TikTok' },
 ] as const;
 
-/** The name in full width. As the page ends, its bands slide into register one last time. */
-function BigName() {
-  return (
-    <svg viewBox={WORDMARK.viewBox} className="big-name" aria-hidden="true">
-      <defs>
-        <path id="big-name" fill="currentColor" fillRule="evenodd" d={WORDMARK.path} />
-      </defs>
-      {[0, 1, 2, 3, 4].map((band) => (
-        <svg key={band} viewBox={`0 ${band * 73.6} 2448 73.9`} y={band * 73.6} width="2448" height="73.9">
-          <use href="#big-name" className="big-name-band" />
-        </svg>
-      ))}
-    </svg>
-  );
-}
-
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4">
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-2">
-          <Link className="text-link" href="/services">
-            All procedures
-          </Link>
-          <Link className="text-link" href="/about-us">
-            About
-          </Link>
-          {SOCIAL.map(({ href, label }) => (
-            <a key={href} className="text-link" href={href} rel="noreferrer" target="_blank">
-              {label}
-            </a>
-          ))}
+    <footer className="bg-umber gutter pt-16 pb-8 text-white lg:pt-20">
+      <ContactList className="sm:grid-cols-2 lg:grid-cols-[1.5fr_1.2fr_1fr_0.7fr]" />
+
+      <div className="mt-16 grid items-end gap-x-12 gap-y-10 border-t border-white/20 pt-10 lg:mt-24 lg:grid-cols-[auto_1fr] lg:pt-12">
+        <Link href="/" className="flex items-center gap-5">
+          <span className="sr-only">SHINKA, back to the start.</span>
+          <Mark className="h-20 w-auto text-brass lg:h-24" />
+          <span>
+            <Wordmark className="h-5 w-auto lg:h-6" />
+            <span className="mt-3 block text-small text-white/75">
+              Cosmetic Surgery
+              <br />
+              and Aesthetic Medicine
+            </span>
+          </span>
+        </Link>
+        <nav aria-label="Footer" className="lg:justify-self-end">
+          <ul className="flex flex-wrap gap-x-8 gap-y-1 lg:justify-end">
+            {MAIN.map(({ href, label }) => (
+              <li key={href}>
+                <Link className="footer-link" href={href}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+            {SOCIAL.map(({ href, label }) => (
+              <li key={href}>
+                <a className="footer-link" href={href} rel="noreferrer" target="_blank">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <p>
-          © {new Date().getFullYear()} {clinic.legalLine}. {PORTRAIT_NOTE}
-        </p>
       </div>
-      <BigName />
+
+      <p className="mt-12 text-small text-white/65 lg:mt-16">
+        © {new Date().getFullYear()} {clinic.legalLine}. {PORTRAIT_NOTE}
+      </p>
     </footer>
   );
 }

@@ -29,7 +29,7 @@ async function walk(page: Page) {
 }
 
 /** Type that sits over a picture or a flat colour, which axe cannot judge from the DOM. */
-const OVER_PICTURES = '.opening-copy, .concern-copy, .flip-stage, .lineup-words';
+const OVER_PICTURES = '.wall-words, .evening-words';
 
 for (const [name, path] of Object.entries(PAGES)) {
   test(`${name} has no detectable WCAG 2.2 AA violations`, async ({ page }) => {
@@ -53,13 +53,13 @@ for (const [name, path] of Object.entries(PAGES)) {
   });
 }
 
-for (const [name, path] of Object.entries(PAGES)) {
+for (const [name, path] of Object.entries(PAGES).filter(([name]) => name !== 'consultation')) {
   test(`${name} keeps type over the pictures readable`, async ({ page }) => {
     test.slow();
     await page.goto(path);
     await settle(page);
-    // The headline sheets come to rest after their first animation.
-    await page.waitForTimeout(3500);
+    // The room around the mirror has to be open.
+    await page.waitForTimeout(2500);
     const weak: string[] = [];
     let measured = 0;
     for (const area of await page.locator(OVER_PICTURES).all()) {
@@ -68,7 +68,7 @@ for (const [name, path] of Object.entries(PAGES)) {
         if (top >= 0 && bottom <= innerHeight) return;
         scrollTo(0, scrollY + top + Math.min(height, innerHeight) / 2 - innerHeight / 2);
       });
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(700);
       const found = await weakType(page, area);
       measured += found.measured;
       weak.push(...found.weak);

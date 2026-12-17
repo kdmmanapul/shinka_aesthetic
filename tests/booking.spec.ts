@@ -66,16 +66,34 @@ test('the clinic is closed on Sundays, and an email reply needs an address', asy
   await expect(page.getByText('Enter your email address')).toBeVisible();
 });
 
-test('phone, WhatsApp, Messenger and map links are on the page', async ({ page }) => {
+test('the closing section of a page hands its choice to the booking form', async ({ page }) => {
+  await page.goto('/');
+  const start = page.locator('#visit');
+  await start.getByLabel('What would you like to improve?').selectOption('hair-transplant');
+  await start.getByRole('button', { name: 'Start booking' }).click();
+  await expect(page).toHaveURL('/consultation?procedure=hair-transplant');
+  await expect(page.getByLabel('Procedure of interest')).toHaveValue('hair-transplant');
+
+  // On a procedure page the choice is already made.
+  await page.goto('/procedures/botox');
+  await expect(page.locator('#visit').getByLabel('What would you like to improve?')).toHaveValue('botox');
+});
+
+test('phone, WhatsApp, Messenger and map links are within reach of the form', async ({ page }) => {
   await page.goto('/consultation');
-  const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: '+63 960 649 6914' })).toHaveAttribute(
-    'href',
-    'tel:+639606496914',
-  );
-  await expect(main.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /wa\.me\/639606496914/);
-  await expect(main.getByRole('link', { name: 'Messenger' })).toHaveAttribute('href', /m\.me/);
-  await expect(main.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+  for (const area of [page.getByRole('main'), page.getByRole('contentinfo')]) {
+    await expect(area.getByRole('link', { name: '+63 960 649 6914' })).toHaveAttribute(
+      'href',
+      'tel:+639606496914',
+    );
+    await expect(area.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      /wa\.me\/639606496914/,
+    );
+  }
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Messenger' })).toHaveAttribute('href', /m\.me/);
+  await expect(footer.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
     'href',
     /google\.com\/maps/,
   );

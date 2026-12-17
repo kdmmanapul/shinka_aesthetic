@@ -69,7 +69,7 @@ export async function weakType(page: Page, area: Locator) {
   const weak: string[] = [];
   let measured = 0;
   for (const element of await area
-    .locator('h1, h2, h3, p:not(.sr-only), dt, dd, .procedure-link, [role=tab]')
+    .locator('h1, h2, h3, p:not(.sr-only), label, .text-link, .button-quiet')
     .all()) {
     if (!(await element.isVisible())) continue;
     const large = await element.evaluate((node) => parseFloat(getComputedStyle(node).fontSize) >= 24);

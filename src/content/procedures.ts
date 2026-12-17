@@ -1,6 +1,6 @@
 export type ConcernId = 'face' | 'body' | 'skin' | 'hair' | 'wellness';
 
-/** The part of a person a procedure is about. portraits.ts says how each one is shown. */
+/** The part of a person a procedure is about. pictures.ts says how each one is shown. */
 export type Place =
   | 'forehead'
   | 'brow'
@@ -19,13 +19,13 @@ export type Place =
   | 'arms'
   | 'hips'
   | 'torso'
-  | 'forearm'
   | 'legs'
   | 'skin'
   | 'hairline'
   | 'crown'
   | 'drip'
-  | 'figure';
+  | 'figure'
+  | 'person';
 
 export interface Procedure {
   slug: string;
@@ -345,7 +345,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'ipl-hair-removal',
     name: 'IPL Hair Removal',
     group: 'laser',
-    place: 'forearm',
+    place: 'legs',
     description:
       'A light-based hair reduction treatment planned across suitable treatment areas and skin types after assessment.',
     downtime: 'Minimal downtime for most patients.',
@@ -454,7 +454,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'wellness-and-longevity-treatments',
     name: 'Wellness and Longevity Treatments',
     group: 'wellness',
-    place: 'figure',
+    place: 'drip',
     description:
       'A personalized wellness treatment plan focused on long-term support, energy, recovery, and preventive care goals.',
     downtime: 'Minimal to none for most patients.',
@@ -472,7 +472,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'circumcision',
     name: 'Circumcision',
     group: 'other',
-    place: 'figure',
+    place: 'person',
     description:
       'A minor surgical procedure performed after appropriate consultation, preparation, and patient guidance.',
     downtime: 'Varies by patient; aftercare instructions are provided during consultation.',
@@ -499,7 +499,7 @@ export const procedures: readonly Procedure[] = [
     slug: 'cyst-excision',
     name: 'Cyst Excision',
     group: 'other',
-    place: 'figure',
+    place: 'skin',
     description:
       'A minor surgical removal procedure for selected cyst concerns, performed after evaluation and planning.',
     downtime: 'Usually minimal to a few days, depending on the treatment area.',
