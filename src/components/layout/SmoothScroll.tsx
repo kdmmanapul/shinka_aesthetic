@@ -2,23 +2,16 @@
 
 import Lenis from 'lenis';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { visit } from '@/lib/visit';
 
 /**
- * Evens out wheel steps so the camera glides instead of ticking. Touch keeps
+ * Evens out wheel steps so the bands glide instead of ticking. Touch keeps
  * its native scrolling, and reduced motion skips this entirely.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const landing = useRef(pathname);
-
-  // Before paint, so an arriving page starts its entrance from the first frame.
-  useLayoutEffect(() => {
-    if (pathname === landing.current) return;
-    document.documentElement.dataset.navigated = '';
-  }, [pathname]);
 
   useEffect(() => {
     visit.navigated = true;

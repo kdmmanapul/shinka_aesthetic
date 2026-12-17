@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/layout/Footer';
-import { LineReveal } from '@/components/motion/LineReveal';
+import { InRegister } from '@/components/motion/InRegister';
+import { Opening } from '@/components/portrait/Opening';
 import { procedures } from '@/content/procedures';
-import { Clearing, HoldScene, SandSection } from '@/experience/sand/SandSection';
 import { ProcedureIndex } from '@/features/procedures/ProcedureIndex';
 
 export const metadata: Metadata = {
@@ -13,24 +13,22 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <div className="page-enter">
-      <HoldScene scene="waves" />
-      <SandSection still="waves" first className="flex min-h-[72svh] items-end gutter pt-32 pb-40 lg:pb-56">
-        <Clearing className="w-fit">
-          <LineReveal as="h1" immediate className="max-w-[12em] font-mincho text-heading">
-            A complete treatment menu, edited with intention.
-          </LineReveal>
-          <p className="mt-6 max-w-[30em] text-lead">
-            {procedures.length} procedures, arranged by the concern you want to improve. Every plan starts
-            with a consultation.
-          </p>
-        </Clearing>
-      </SandSection>
-      <div data-tone="light" className="ground gutter pt-12 [--ground:var(--color-gofun)]">
-        <div className="ground-edge" aria-hidden="true" />
+    <>
+      <Opening paper="lilac" view={{ picture: 'curls', x: 0.5, y: 0.5, zoom: 1.2, at: 0.75 }}>
+        <InRegister as="h1" immediate className="max-w-[9em] font-display text-opening">
+          A complete treatment menu, edited with intention.
+        </InRegister>
+        <p className="mt-6 max-w-[25em] text-lead">
+          {procedures.length} procedures, arranged by the concern you want to improve. Every plan starts with
+          a consultation.
+        </p>
+      </Opening>
+      <div data-tone="light" className="bg-chalk gutter pt-14 pb-24 lg:pt-24 lg:pb-32">
         <ProcedureIndex />
-        <Footer className="mt-16" />
       </div>
-    </div>
+      <div data-tone="dark" className="bg-wine gutter pt-6 text-chalk">
+        <Footer />
+      </div>
+    </>
   );
 }

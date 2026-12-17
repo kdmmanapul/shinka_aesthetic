@@ -12,13 +12,6 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
-    launchOptions: {
-      args: [
-        '--enable-gpu',
-        '--ignore-gpu-blocklist',
-        ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []),
-      ],
-    },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

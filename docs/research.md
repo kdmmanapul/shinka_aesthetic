@@ -1,6 +1,6 @@
 # Research
 
-Done on 16 and 17 December 2026.
+Done on 16 and 17 December 2026. The research is shared by both editions of the site: the 3D Edition on `main` and the 2D Edition on `feat/shinka-2d`.
 
 ## To confirm before launch
 
@@ -9,7 +9,7 @@ Done on 16 and 17 December 2026.
 3. **Board certification.** The old sites say "board-certified" and "board-level expertise" without naming a board. Both phrases are left out. Send the board and certificate details if they should return.
 4. **Doctor credentials.** Training and licence lines are taken from the old sites. No independent source was found for them.
 5. **Featured treatments.** Four names link to the closest procedure page, which is our inference: Juvelook and Sculptra to Biostimulators, Skinfill Bacio to Dermal Fillers, Aqualyx to Body Shaping Treatments.
-6. **Product photographs.** The right to use them is not documented. The Skinfill Bacio photograph carries another company's watermark, so that product appears by name only.
+6. **Product photographs.** The right to use them is not documented. The Skinfill Bacio photograph carries another company's watermark, so that product shows the clinic's mark on a coloured plate instead.
 7. **Privacy notice.** No privacy policy was found. The booking form collects names and contact details, so the Philippine Data Privacy Act (RA 10173) calls for one. The form asks for consent and tells visitors to keep medical history out of it.
 
 ## The existing sites
@@ -27,7 +27,7 @@ All working addresses are kept. The broken ones now redirect. See [technical.md]
 - The seigaiha wave pattern, used behind its result graphics.
 - Reviews that repeat the same words: natural, explained, not pushy.
 
-None of it was connected. The new site builds on these four things.
+None of it was connected. The 3D Edition builds on all four. The 2D Edition builds on the name and its mark, the position, and the words of the reviews. It does not use the wave pattern.
 
 ## Visitors
 
@@ -39,7 +39,7 @@ None of it was connected. The new site builds on these four things.
 | Who will treat me?             | Doctors, on the home page and About                   |
 | Can I reach someone now?       | Call, WhatsApp, Messenger, and a live "open now" line |
 
-## References studied
+## References studied for the 3D Edition
 
 Four references were studied for principles only. No code, layout or asset was taken from them.
 

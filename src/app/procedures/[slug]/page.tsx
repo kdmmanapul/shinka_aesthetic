@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/layout/Footer';
-import { Departures } from '@/components/motion/Departures';
-import { LineReveal } from '@/components/motion/LineReveal';
-import { FIGURE_NOTE, getGroup, getProcedure, procedures, proceduresIn } from '@/content/procedures';
-import { FigureSection, HoldPlace } from '@/experience/figure/FigureSection';
+import { InRegister } from '@/components/motion/InRegister';
+import { Opening } from '@/components/portrait/Opening';
+import { CONCERN, VIEW } from '@/content/portraits';
+import { getGroup, getProcedure, procedures, proceduresIn } from '@/content/procedures';
 import { RecoveryLines } from '@/features/procedures/RecoveryLines';
 import { procedureSchema } from '@/lib/schema';
 
@@ -32,66 +32,52 @@ export default async function ProcedurePage({ params }: PageProps<'/procedures/[
   const book = { pathname: '/consultation', query: { procedure: procedure.slug } } as const;
 
   return (
-    <div className="page-enter">
+    <>
       <JsonLd data={procedureSchema(procedure)} />
-      <HoldPlace place={procedure.place} />
-      <Departures />
-      <FigureSection
-        still={`at-${procedure.place}`}
-        first
-        className="flex min-h-[92svh] items-end gutter pt-[52svh] pb-40 beside:items-center beside:pt-32 beside:pb-56"
-      >
-        <div className="figure-type figure-beside w-full beside:w-[54%]">
-          <nav data-depart aria-label="Breadcrumb">
-            <Link className="text-link" href={`/services#${group.id}`}>
-              {group.title}
-            </Link>
-          </nav>
-          <LineReveal data-depart as="h1" immediate className="mt-4 font-mincho text-heading hyphens-auto">
-            {procedure.name}
-          </LineReveal>
-          <p data-depart className="mt-6 max-w-[30em] text-lead">
-            {procedure.description}
-          </p>
-          <Link data-depart href={book} className="button mt-8">
-            Book a consultation
+      <Opening paper={CONCERN[group.concern].paper} view={VIEW[procedure.place]}>
+        <nav aria-label="Breadcrumb">
+          <Link className="text-link" href={`/services#${group.id}`}>
+            {group.title}
           </Link>
-          <p data-depart className="mt-5 text-nibi">
-            {FIGURE_NOTE}
-          </p>
-        </div>
-      </FigureSection>
+        </nav>
+        <InRegister as="h1" immediate className="mt-4 font-display text-opening hyphens-auto">
+          {procedure.name}
+        </InRegister>
+        <p className="mt-6 max-w-[25em] text-lead">{procedure.description}</p>
+        <Link href={book} className="button mt-8">
+          Book a consultation
+        </Link>
+      </Opening>
 
-      <div data-tone="light" className="ground gutter pt-12 [--ground:var(--color-gofun)] lg:pt-20">
-        <div className="ground-edge" aria-hidden="true" />
-        <div className="grid gap-x-12 gap-y-16 lg:grid-cols-12">
+      <div data-tone="light" className="bg-chalk gutter pt-16 pb-24 lg:pt-28 lg:pb-32">
+        <div className="grid gap-x-12 gap-y-20 lg:grid-cols-12">
           <section className="lg:col-span-6" aria-labelledby="downtime">
-            <h2 id="downtime" className="font-mincho text-title">
+            <h2 id="downtime" className="text-soft">
               Downtime
             </h2>
-            <p className="mt-4 max-w-[26em] text-lead">{procedure.downtime}</p>
+            <p className="mt-2 max-w-[16em] font-display text-title">{procedure.downtime}</p>
             {procedure.recoveryDays ? (
-              <div className="mt-9">
+              <div className="mt-10">
                 <RecoveryLines days={procedure.recoveryDays} />
-                <p className="mt-3 text-nibi">
+                <p className="mt-3 text-soft">
                   Each line is a day, up to day {procedure.recoveryDays[1]}. Yours may differ.
                 </p>
               </div>
             ) : null}
-            <p className="mt-8 max-w-[34em] text-nibi">
+            <p className="mt-10 max-w-[32em] text-soft">
               Individual results vary. Suitability is assessed during your consultation, and this page is not
               medical advice.
             </p>
           </section>
 
           <section className="lg:col-span-5 lg:col-start-8" aria-labelledby="related">
-            <h2 id="related" className="font-mincho text-title">
+            <h2 id="related" className="text-soft">
               Also considered for this concern
             </h2>
-            <ul className="mt-4">
+            <ul className="mt-2">
               {related.map(({ slug, name }) => (
                 <li key={slug} className="index-row">
-                  <Link href={`/procedures/${slug}`} className="block py-3 font-medium">
+                  <Link href={`/procedures/${slug}`} className="block py-3 font-display text-[1.5rem]">
                     {name}
                   </Link>
                 </li>
@@ -99,8 +85,10 @@ export default async function ProcedurePage({ params }: PageProps<'/procedures/[
             </ul>
           </section>
         </div>
-        <Footer className="mt-24" />
       </div>
-    </div>
+      <div data-tone="dark" className="bg-wine gutter pt-6 text-chalk">
+        <Footer />
+      </div>
+    </>
   );
 }

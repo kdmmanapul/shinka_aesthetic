@@ -30,10 +30,10 @@ function Field({ name, label, hint, error, optional, className = '', children }:
     <div className={`field ${className}`}>
       <label htmlFor={id}>
         {label}
-        {optional ? <span className="font-normal text-nibi"> (optional)</span> : null}
+        {optional ? <span className="font-normal text-soft"> (optional)</span> : null}
       </label>
       {hint ? (
-        <p id={`${id}-hint`} className="text-nibi">
+        <p id={`${id}-hint`} className="text-soft">
           {hint}
         </p>
       ) : null}
@@ -80,7 +80,7 @@ export function InquiryForm({ delivers }: { delivers: boolean }) {
     <>
       {finished ? (
         <div>
-          <h2 ref={outcome} tabIndex={-1} className="font-mincho text-heading outline-none">
+          <h2 ref={outcome} tabIndex={-1} className="font-display text-heading outline-none">
             {state.status === 'sent' ? 'Your request is with us.' : 'One last step.'}
           </h2>
           {state.status === 'sent' ? (
@@ -212,7 +212,7 @@ export function InquiryForm({ delivers }: { delivers: boolean }) {
             {delivers ? (pending ? 'Sending' : 'Send request') : pending ? 'Preparing' : 'Prepare my request'}
           </button>
           {delivers ? null : (
-            <p className="mt-4 text-nibi">You’ll review it, then send it by WhatsApp or email.</p>
+            <p className="mt-4 text-soft">You’ll review it, then send it by WhatsApp or email.</p>
           )}
         </div>
       </form>
@@ -262,7 +262,7 @@ function Handoff({ message, failed, onEdit }: { message: string; failed: boolean
         </a>
         . <span role="status">{copied ? 'Copied.' : ''}</span>
       </p>
-      <blockquote className="mt-10 border-t border-sumi/25 pt-6 whitespace-pre-line">{message}</blockquote>
+      <blockquote className="mt-10 border-t border-ink/25 pt-6 whitespace-pre-line">{message}</blockquote>
       <button type="button" className="text-link mt-6 min-h-11" onClick={onEdit}>
         Change the details
       </button>

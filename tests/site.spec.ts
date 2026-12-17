@@ -32,7 +32,9 @@ test.describe('addresses', () => {
   test('unknown addresses answer 404 with a way back', async ({ page }) => {
     const response = await page.goto('/procedures/not-a-procedure');
     expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'This page is out of place.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'See procedures' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to the start' })).toBeVisible();
   });
 
   test('the sitemap lists every page and robots.txt points to it', async ({ request }) => {
@@ -72,8 +74,7 @@ test.describe('pages', () => {
         (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`),
       );
       await page.goto(path);
-      const stage = path === '/' || path.startsWith('/procedures') ? 'data-figure' : 'data-sand';
-      await expect(page.locator('html')).toHaveAttribute(stage, /on|off/, { timeout: 20_000 });
+      await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('h1')).toHaveCount(1);
       for (const width of [320, test.info().project.name === 'mobile' ? 390 : 1024]) {
         await page.setViewportSize({ width, height: 800 });
@@ -99,14 +100,12 @@ test.describe('pages', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    for (const text of [
-      'We don’t change',
-      'Natural results age beautifully.',
-      'Dr. Kristina Joy W. Caras',
-      '5201 Luz Drive',
-    ]) {
+    for (const text of ['We don’t change', 'Dr. Kristina Joy W. Caras', '5201 Luz Drive']) {
       await expect(page.getByText(text).first()).toBeVisible();
     }
+    // The manifesto lines follow as a plain list.
+    for (const line of ['Beauty should never erase identity.', 'Natural results age beautifully.'])
+      await expect(page.locator('.flip-plain').getByText(line)).toBeVisible();
     await context.close();
   });
 });
@@ -142,38 +141,30 @@ test.describe('header', () => {
   test('steps aside on the way down and returns on the way up', async ({ page }) => {
     await page.goto('/about-us');
     const header = page.locator('.site-header');
-    await expect(page.locator('html')).toHaveAttribute('data-sand', /on|off/, { timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    // The header only listens to scrolling once the page has hydrated.
+    await page.waitForLoadState('networkidle');
     await page.evaluate(() => window.scrollTo(0, 900));
     await expect(header).toHaveAttribute('data-place', 'away');
     await page.evaluate(() => window.scrollTo(0, 600));
     await expect(header).toHaveAttribute('data-place', 'back');
   });
 
-  test('the small-screen menu opens, closes with Escape and returns focus', async ({ page }) => {
-    test.skip(test.info().project.name === 'desktop', 'Small screens only');
+  test('the menu opens, lists the pages, closes with Escape and returns focus', async ({ page }) => {
     await page.goto('/');
     const open = page.getByRole('button', { name: 'Menu' });
     await open.click();
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu).toBeVisible();
+    for (const name of ['Procedures', 'Results', 'About and doctors', 'Visit', 'Book a consultation']) {
+      await expect(menu.getByRole('link', { name })).toBeVisible();
+    }
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden();
+    await expect(menu).toBeHidden();
     await expect(open).toBeFocused();
     await open.click();
-    await page.getByRole('dialog').getByRole('link', { name: 'Procedures' }).click();
+    await menu.getByRole('link', { name: 'Procedures' }).click();
     await expect(page).toHaveURL('/services');
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden();
-  });
-
-  test('sound is off until asked for', async ({ page }) => {
-    if (test.info().project.name === 'mobile') {
-      await page.goto('/');
-      await page.getByRole('button', { name: 'Menu' }).click();
-    } else await page.goto('/');
-    const sound = page.getByRole('button', { name: /^Sound/ }).locator('visible=true');
-    await expect(sound).toHaveAttribute('aria-pressed', 'false');
-    await sound.click();
-    await expect(sound).toHaveAttribute('aria-pressed', 'true');
-    await sound.click();
-    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await expect(menu).toBeHidden();
   });
 });

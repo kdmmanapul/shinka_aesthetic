@@ -37,7 +37,20 @@ async function trace(region: { left: number; top: number; width: number; height:
   return { viewBox: `0 0 ${region.width * SCALE} ${region.height * SCALE}`, path };
 }
 
-const characters = await trace(PARTS.characters);
+/** The crop around the characters also catches the oval, as a sliver in each corner. */
+function withoutCorners({ viewBox, path }: { viewBox: string; path: string }) {
+  const [, , width = 0, height = 0] = viewBox.split(' ').map(Number);
+  const shapes = path.split(/(?=M )/).filter((shape) => {
+    const [x = 0, y = 0] = shape
+      .slice(2)
+      .split(/[\s,]+/)
+      .map(Number);
+    return !((x < 45 || x > width - 45) && (y < 45 || y > height - 45));
+  });
+  return { viewBox, path: shapes.join('').trim() };
+}
+
+const characters = withoutCorners(await trace(PARTS.characters));
 const wordmark = await trace(PARTS.wordmark);
 await writeFile(
   path.resolve('src/components/logo-paths.ts'),

@@ -1,6 +1,6 @@
 export type ConcernId = 'face' | 'body' | 'skin' | 'hair' | 'wellness';
 
-/** Where on the figure a procedure is shown. See src/experience/figure/scenes.ts. */
+/** The part of a person a procedure is about. portraits.ts says how each one is shown. */
 export type Place =
   | 'forehead'
   | 'brow'
@@ -39,8 +39,9 @@ export interface Procedure {
   place: Place;
 }
 
-/** Shown wherever the figure stands beside procedures. */
-export const FIGURE_NOTE = 'The figure is an illustration, not a patient.';
+/** Said once, in the footer, so that nobody takes a generated portrait for a patient. */
+export const PORTRAIT_NOTE =
+  'Portraits are illustrations. Before and after photographs are of real patients.';
 
 export const concerns = [
   { id: 'face', name: 'Face' },

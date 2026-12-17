@@ -2,7 +2,18 @@
 
 The website of SHINKA Cosmetic Surgery & Aesthetic Medicine, Aseana City, Parañaque.
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, GSAP, a three.js figure, and a hand-written WebGL2 sand garden.
+Next.js (App Router), React, TypeScript, Tailwind CSS and GSAP. There is no three.js and no WebGL on this branch.
+
+## Two editions
+
+The site exists in two editions. They share the content, the routes, the search data, the booking form and the clinic's own photographs. They differ in what the visitor sees.
+
+| Edition        | Branch           | What it shows                                                                                          |
+| -------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| 3D Edition     | `main`           | One figure in a room, drawn live with three.js, and a sand garden in WebGL                             |
+| **2D Edition** | `feat/shinka-2d` | Five invented people in one position, cut into horizontal bands that slide like a children's flip-book |
+
+You are reading the 2D Edition. Merging this branch into `main` would replace the 3D Edition, so keep them as separate branches until one is chosen.
 
 ## Run it
 
@@ -17,29 +28,31 @@ Open http://localhost:3000. No environment variables are needed to start.
 
 ## Commands
 
-| Command                                                      | What it does                                                                         |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `pnpm dev`                                                   | Development server                                                                   |
-| `pnpm build` then `pnpm start`                               | Production build and server                                                          |
-| `pnpm typecheck`                                             | TypeScript, strict                                                                   |
-| `pnpm lint`                                                  | ESLint                                                                               |
-| `pnpm format`                                                | Prettier                                                                             |
-| `pnpm test`                                                  | Playwright tests, desktop and mobile. Needs Google Chrome                            |
-| `pnpm test --update-snapshots`                               | Accepts new reference screenshots after an intended design change                    |
-| `pnpm assets:stills`                                         | Re-photographs the figure and the garden after a scene changes. Run `pnpm dev` first |
-| `pnpm assets:images`, `:fonts`, `:logo`, `:icons`, `:figure` | Rebuild the other prepared assets from their sources                                 |
+| Command                                           | What it does                                                                        |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm dev`                                        | Development server                                                                  |
+| `pnpm build` then `pnpm start`                    | Production build and server                                                         |
+| `pnpm typecheck`                                  | TypeScript, strict                                                                  |
+| `pnpm lint`                                       | ESLint                                                                              |
+| `pnpm format`                                     | Prettier                                                                            |
+| `pnpm test`                                       | Playwright tests, desktop and mobile. Needs Google Chrome                           |
+| `pnpm test --update-snapshots`                    | Accepts new reference screenshots after an intended design change                   |
+| `pnpm assets:portraits`                           | Rebuilds the portraits and blink clips from `assets-source/portraits`. Needs ffmpeg |
+| `pnpm assets:og`                                  | Rebuilds the picture shown when a link is shared, from the portraits                |
+| `pnpm assets:images`, `:fonts`, `:logo`, `:icons` | Rebuild the other prepared assets from their sources                                |
 
 ## Change the content
 
 Everything the clinic may want to edit is in `src/content`.
 
-| File            | Holds                                                      |
-| --------------- | ---------------------------------------------------------- |
-| `clinic.ts`     | Address, hours, phone, email, links, payment methods       |
-| `procedures.ts` | The 47 procedures, their groups, descriptions and downtime |
-| `stories.ts`    | Results, reviews, featured treatments                      |
-| `doctors.ts`    | Both doctors                                               |
-| `philosophy.ts` | Manifesto and stages of care                               |
+| File            | Holds                                                                       |
+| --------------- | --------------------------------------------------------------------------- |
+| `clinic.ts`     | Address, hours, phone, email, links, payment methods                        |
+| `procedures.ts` | The 47 procedures, their groups, descriptions and downtime                  |
+| `stories.ts`    | Results, reviews, featured treatments                                       |
+| `doctors.ts`    | Both doctors                                                                |
+| `philosophy.ts` | Manifesto and stages of care                                                |
+| `portraits.ts`  | Which person or picture belongs to which page, tab and procedure (see docs) |
 
 Pages, structured data, the sitemap and the booking form all read from these files.
 
@@ -52,6 +65,6 @@ site send requests itself, set the variables in [.env.example](.env.example) and
 ## Documents
 
 - [docs/research.md](docs/research.md): what was found, and what the clinic still needs to confirm
-- [docs/creative-direction.md](docs/creative-direction.md): the idea, and the rules that keep it consistent
-- [docs/assets.md](docs/assets.md): every asset, its source and its licence
+- [docs/creative-direction.md](docs/creative-direction.md): the idea of the 2D Edition, and the rules that keep it consistent
+- [docs/assets.md](docs/assets.md): every asset, its source and its licence, and how the people were made
 - [docs/technical.md](docs/technical.md): architecture, deployment, redirects, test results, known limits

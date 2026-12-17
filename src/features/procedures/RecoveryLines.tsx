@@ -1,5 +1,5 @@
 /**
- * Recovery drawn as raked lines, one per day. Solid lines are days most
+ * Recovery drawn as upright lines, one per day. Solid lines are days most
  * patients should plan for; lighter lines are the rest of the published range.
  */
 export function RecoveryLines({ days: [least, most] }: { days: readonly [number, number] }) {
@@ -8,7 +8,7 @@ export function RecoveryLines({ days: [least, most] }: { days: readonly [number,
       {Array.from({ length: most }, (_, index) => (
         <i
           key={index}
-          className="recovery-line block w-[2px] bg-sumi"
+          className="recovery-line block w-[2px] bg-ink"
           style={{
             height:
               index < least

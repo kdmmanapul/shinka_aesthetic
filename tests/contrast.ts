@@ -28,8 +28,9 @@ async function contrastOnScene(page: Page, element: Locator) {
       opacity *= Number(getComputedStyle(at).opacity);
     return { channels, opacity };
   });
-  if (ink.opacity < 0.95) return null; // On its way out, see Departures.
-  if (box.y < 0 || box.y + box.height > height || box.width === 0) return null;
+  if (ink.opacity < 0.95) return null; // Still fading in or out.
+  if (box.x >= width || box.x + box.width <= 0 || box.y < 0 || box.y + box.height > height || box.width === 0)
+    return null;
   const clip = {
     x: Math.max(0, box.x),
     y: box.y,
@@ -42,7 +43,7 @@ async function contrastOnScene(page: Page, element: Locator) {
   });
   const shot = await page.screenshot({ clip });
   await hide.evaluate((style) => (style as HTMLElement).remove());
-  // Averaged to roughly the width of a stroke, because single grains of sand do not hide a letter.
+  // Averaged to roughly the width of a stroke, because single specks of the picture do not hide a letter.
   const { data, info } = await sharp(shot)
     .resize({ width: Math.max(1, Math.round(clip.width / 3)) })
     .removeAlpha()
@@ -63,7 +64,7 @@ async function contrastOnScene(page: Page, element: Locator) {
   return ratios[Math.floor(ratios.length * 0.1)]!;
 }
 
-/** Lists the type of one area that falls short of WCAG AA where it stands now. */
+/** Lists the type of one area that falls short of WCAG AA against the pixels behind it now. */
 export async function weakType(page: Page, area: Locator) {
   const weak: string[] = [];
   let measured = 0;

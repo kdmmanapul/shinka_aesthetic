@@ -7,7 +7,7 @@ export function ContactList({ className = '' }: { className?: string }) {
   return (
     <dl className={`grid gap-x-10 gap-y-7 ${className}`}>
       <div>
-        <dt className="opacity-80">Clinic</dt>
+        <dt className="dim">Clinic</dt>
         <dd>
           <address className="not-italic">
             {address.building}
@@ -22,7 +22,7 @@ export function ContactList({ className = '' }: { className?: string }) {
         </dd>
       </div>
       <div>
-        <dt className="opacity-80">Hours</dt>
+        <dt className="dim">Hours</dt>
         <dd>
           {hours.display}
           <br />
@@ -30,7 +30,7 @@ export function ContactList({ className = '' }: { className?: string }) {
         </dd>
       </div>
       <div>
-        <dt className="opacity-80">Call or write</dt>
+        <dt className="dim">Call or write</dt>
         <dd>
           <a className="text-link" href={`tel:${phone.e164}`}>
             {phone.display}
@@ -42,7 +42,7 @@ export function ContactList({ className = '' }: { className?: string }) {
         </dd>
       </div>
       <div>
-        <dt className="opacity-80">Message</dt>
+        <dt className="dim">Message</dt>
         <dd>
           <a className="text-link" href={links.whatsapp} target="_blank" rel="noreferrer">
             WhatsApp

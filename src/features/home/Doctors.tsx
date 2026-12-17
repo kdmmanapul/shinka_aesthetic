@@ -4,34 +4,22 @@ import { DoctorProfiles } from '@/features/doctors/DoctorProfiles';
 
 export function Doctors() {
   return (
-    <section
-      id="doctors"
-      data-tone="light"
-      className="ground [--ground:var(--color-gofun)]"
-      aria-label="Our doctors"
-    >
-      <div className="ground-edge [--ground:#f8f4ec]" aria-hidden="true" />
-      <DoctorProfiles
-        after={
-          <p className="mt-7">
-            <Link className="text-link font-medium" href="/about-us#doctors">
-              Read more about our doctors
-            </Link>
-          </p>
-        }
-      />
-      <div className="gutter pb-32 lg:pb-52">
+    <section id="doctors" data-tone="light" className="bg-chalk" aria-label="Our doctors">
+      <DoctorProfiles />
+      <div className="gutter pt-10 pb-24 lg:pt-14 lg:pb-36">
+        <Link className="text-link" href="/about-us#doctors">
+          Read more about our doctors
+        </Link>
         <h2 className="sr-only">How we care for you</h2>
-        <ol className="grid gap-y-8 border-t border-sumi/25 pt-8 lg:grid-cols-3 lg:gap-x-12">
+        <ol className="mt-16 grid gap-y-9 lg:mt-28 lg:grid-cols-3 lg:gap-x-12">
           {care.map(({ title, text }) => (
             <li key={title}>
-              <h3 className="font-mincho text-title">{title}</h3>
-              <p className="mt-2 max-w-[24em] text-nibi">{text}</p>
+              <h3 className="font-display text-title">{title}</h3>
+              <p className="mt-3 max-w-[22em] text-soft">{text}</p>
             </li>
           ))}
         </ol>
       </div>
-      <div className="ground-edge ground-edge-bottom" aria-hidden="true" />
     </section>
   );
 }

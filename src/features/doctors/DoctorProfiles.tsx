@@ -1,88 +1,41 @@
 import Image from 'next/image';
-import { type ReactNode } from 'react';
-import { LineReveal } from '@/components/motion/LineReveal';
-import { RakeReveal } from '@/components/motion/RakeReveal';
-import { type Doctor, doctors } from '@/content/doctors';
+import { InRegister } from '@/components/motion/InRegister';
+import { doctors } from '@/content/doctors';
 
-function Facts({ doctor }: { doctor: Doctor }) {
+/** Both doctors side by side, in their own photographs. Uncut: these are real people. */
+export function DoctorProfiles({ detailed = false }: { detailed?: boolean }) {
   return (
-    <ul className="mt-6 max-w-[30em]">
-      {doctor.facts.map((fact) => (
-        <li key={fact} className="index-row py-2.5">
-          {fact}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * Both doctors, in their own photographs. The first portrait stands directly on
- * the page: the ground behind it continues the studio backdrop.
- */
-export function DoctorProfiles({ detailed = false, after }: { detailed?: boolean; after?: ReactNode }) {
-  const [lead, second] = doctors;
-  return (
-    <>
-      <article id={lead.id} className="studio relative scroll-mt-0 overflow-clip">
-        <div className="relative z-10 gutter pt-28 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[46%] lg:pt-[clamp(6rem,10vw,11rem)] lg:pr-0">
-          <LineReveal as="h2" className="font-mincho text-heading">
-            {lead.name}
-          </LineReveal>
-          <p className="mt-5 max-w-[17em] text-lead">
-            {lead.credentials}. {lead.role}.
-          </p>
-          <p className="mt-5 max-w-[25em]">{lead.bio}</p>
-        </div>
-        <RakeReveal from="right" className="mt-6 ml-auto aspect-[2000/1700] lg:mt-0 lg:w-[68%]">
-          <Image
-            src={lead.image}
-            alt={lead.alt}
-            width={lead.width}
-            height={lead.height}
-            sizes="(min-width: 1024px) 68vw, 100vw"
-            className="h-full w-full object-cover object-top"
-          />
-        </RakeReveal>
-      </article>
-
-      {detailed ? (
-        <div className="gutter pt-14 lg:pt-20">
-          <div className="grid gap-x-12 gap-y-4 lg:grid-cols-12">
-            <h3 className="font-mincho text-title lg:col-span-5">Training and practice</h3>
-            <div className="lg:col-span-6 lg:col-start-7 [&>ul]:mt-0">
-              <Facts doctor={lead} />
-            </div>
+    <div className="grid lg:grid-cols-2">
+      {doctors.map((doctor) => (
+        <article key={doctor.id} id={doctor.id} className="max-lg:not-first:mt-20">
+          <div className="aspect-square overflow-clip">
+            <Image
+              src={doctor.image}
+              alt={doctor.alt}
+              width={doctor.width}
+              height={doctor.height}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-full w-full object-cover object-top"
+            />
           </div>
-        </div>
-      ) : null}
-
-      <article
-        id={second.id}
-        className="grid scroll-mt-0 gap-x-12 gap-y-10 gutter py-24 lg:grid-cols-12 lg:items-end lg:py-36"
-      >
-        <RakeReveal className="aspect-[4/4.6] lg:col-span-5">
-          <Image
-            src={second.image}
-            alt={second.alt}
-            width={second.width}
-            height={second.height}
-            sizes="(min-width: 1024px) 40vw, 92vw"
-            className="h-full w-full object-cover object-[46%_50%]"
-          />
-        </RakeReveal>
-        <div className="lg:col-span-6 lg:col-start-7">
-          <LineReveal as="h2" className="max-w-[9em] font-mincho text-heading">
-            {second.name}
-          </LineReveal>
-          <p className="mt-5 max-w-[24em] text-lead">
-            {second.credentials}. {second.role}.
-          </p>
-          <p className="mt-5 max-w-[29em]">{second.bio}</p>
-          {detailed ? <Facts doctor={second} /> : null}
-          {after}
-        </div>
-      </article>
-    </>
+          <div className="gutter pt-8 lg:pt-10">
+            <InRegister className="max-w-[10em] font-display text-heading">{doctor.name}</InRegister>
+            <p className="mt-5 max-w-[24em] text-lead">
+              {doctor.credentials}. {doctor.role}.
+            </p>
+            <p className="mt-4 max-w-[33em] text-soft">{doctor.bio}</p>
+            {detailed ? (
+              <ul className="mt-7 max-w-[33em]">
+                {doctor.facts.map((fact) => (
+                  <li key={fact} className="index-row py-3">
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }
