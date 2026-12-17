@@ -22,7 +22,7 @@ This is the 2D Edition, on the branch `feat/shinka-2d`. It has no three.js, no W
 Five invented people were photographed in exactly the same position, so any horizontal band of one fits any other. See [creative-direction.md](creative-direction.md) for the idea.
 
 - **`.band` and `.sheet`** (in `globals.css`). A stage is a size container. Each band is a window from `--from` to `--to`, and the sheet inside it is as large as the whole stage. Every band shows its own slice of the same sheet, so the slices meet at any screen size. Every other band moves the opposite way (`--dir`).
-- **`Cutout`** draws one picture as a plain `img` with a `srcset` of AVIF files. They are already encoded in every width needed, so the Next.js image optimiser is not used for them. The clinic's own photographs do use it.
+- **`Cutout`** draws one picture as a plain `img` with a `srcset` of AVIF files. They are already encoded in every width needed, so the Next.js image optimiser is not used for them. The clinic's own photographs use `next/image`, but not the optimiser either, see [Memory](#memory).
 - **`Blink`** lays a short clip over the eyes of a still. It loads only when it is about to play, and plays only when motion is allowed.
 - **`Opening`** is the top of every inner page. It takes a paper colour and a `view`, or five people for the mixed face on the 404 page.
 - **`portraits.ts`** holds the data: which paper belongs to which person, which picture belongs to which concern (`CONCERN`), what moves closer when a procedure is pointed at (`SPOT`), and the picture at the top of each procedure page (`VIEW`).
@@ -98,6 +98,12 @@ Nothing has been deployed.
 
 If both editions stay alive, deploy each branch as its own project or preview, and choose one for shinka.ph.
 
+## Memory
+
+The server needs about 110 MB at rest and stayed under 180 MB with eight visitors, so it fits a 512 MB instance, such as the small ones on Render. It stays that way because it never resizes a picture. The Next.js image optimiser does that work on the first request for every size, and four visitors at once were enough to take it past 512 MB. A restart also empties its cache on hosts without a permanent disk, so it would happen again and again.
+
+So every photograph is prepared beforehand. `pnpm assets:images` writes one file for each width in `src/lib/image-sizes.ts`, and `src/lib/image-loader.ts` points `next/image` at them. After adding a photograph or a width, run that command and commit the files. A test checks that every file exists and that the optimiser is off.
+
 ## Redirects
 
 | From          | To                  | Why                                 |
@@ -133,7 +139,7 @@ Run with `pnpm test`. It builds the site and serves it on port 3217. Desktop and
 
 Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
 
-Playwright: 123 passed, 3 skipped because they apply to one screen type only.
+Playwright: 124 passed, 4 skipped because they apply to one screen type only.
 
 The home page and the main inner pages were also checked by eye at sizes from 320 to 2400 px wide, and a phone held sideways.
 
