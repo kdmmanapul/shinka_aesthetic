@@ -81,6 +81,14 @@ Nothing has been deployed.
 4. Point shinka.ph at the project, and redirect shinkaclinicph.net to it path by path. The paths are the same.
 5. Submit `/sitemap.xml` in Google Search Console.
 
+## Memory
+
+The server never resizes a picture. The Next.js image optimiser does that work on the first request for every size, and with eight visitors it reached 673 MB, more than a 512 MB instance has, such as the small ones on Render.
+
+So the clinic's photographs are prepared beforehand. `pnpm assets:images` writes one file for each width in `src/lib/image-sizes.ts`, and `src/lib/image-loader.ts` points `next/image` at them. After adding a photograph or a width, run that command and commit the files. A test checks that every file exists and that the optimiser is off. The models, the room and the stills were fixed files already. The 3D is drawn by the visitor's device and costs the server nothing.
+
+The server needs about 110 MB at rest and stayed under 190 MB with eight visitors, measured on a Windows PC.
+
 ## Redirects
 
 | From          | To                  | Why                                 |
@@ -103,7 +111,7 @@ procedure and breadcrumbs. No FAQ was written, because the clinic has not publis
 
 Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
 
-Playwright: 112 passed, 24 skipped because they apply to one screen type only. Covered: all 47 procedure pages,
+Playwright: 113 passed, 25 skipped because they apply to one screen type only. Covered: all 47 procedure pages,
 redirects, internal links, the booking form, search, keyboard use, the menu, sound, 320 px width, pages without
 JavaScript, pages without WebGL, and axe rules for WCAG 2.2 AA. For the figure: each tab shows its own view, pointing at a
 procedure moves the camera, she is whole wherever the scroll stops, intimate procedures mark nothing, and she stands

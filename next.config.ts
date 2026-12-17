@@ -1,11 +1,15 @@
 import type { NextConfig } from 'next';
+import { DEVICE_SIZES, IMAGE_SIZES } from './src/lib/image-sizes';
 
 const config: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
-    qualities: [75, 82],
+    // Photographs are prepared in every width beforehand, so the server never resizes one.
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
+    imageSizes: IMAGE_SIZES,
+    deviceSizes: DEVICE_SIZES,
   },
   async redirects() {
     return [
