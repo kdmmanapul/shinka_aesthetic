@@ -14,7 +14,7 @@ test.describe('the mirror', () => {
       await page.goto(`/procedures/${slug}`);
       const inside = page.locator('.glass-picture');
       await expect(inside).toHaveCount(1);
-      await expect(inside).toHaveAttribute('src', new RegExp(`${picture}\\.webp`));
+      await expect(inside).toHaveAttribute('src', new RegExp(`/${picture}-\\d+\\.webp`));
       await inside.evaluate((img: HTMLImageElement) => img.decode());
     });
   }

@@ -25,7 +25,7 @@ See [creative-direction.md](creative-direction.md) for the idea.
 
 - **`.wall` and `.sheet`** (in `globals.css`). A wall is a size container. A sheet is one photograph, as tall as the wall (`--h`) and as wide as its ratio needs (`--ratio`, 2.3573 for the wide pictures). `--cx` says where the mirror is on the photograph, and `--stand` where it should stand in the window. The sheet is placed so that the mirror stands there, and never further than the edge of the photograph. A window wider than the sheet shows white on the left, which is why the photograph fades out there with a mask.
 - **Phones.** Under 640 px the sheet uses the tall crop of each photograph (`hero-tall`, `mirror-tall`, `mirror-empty-tall`, `evening-tall`, ratio 0.95) and `--cx-tall`. The same boxes are given for both crops, and CSS picks the one on screen.
-- **`Sheet`** draws one photograph as a `<picture>`. Phones get the tall crop. It uses `getImageProps` from `next/image`, so the pictures are resized by Next.js. With `eager`, the picture loads at high priority. Without it, it is lazy.
+- **`Sheet`** draws one photograph as a `<picture>`. Phones get the tall crop. It uses `getImageProps` from `next/image`, so the browser picks the prepared width that fits its screen. With `eager`, the picture loads at high priority. Without it, it is lazy.
 - **`Opening`** is the top of the procedure pages, About and the 404 page. Given a `view`, it puts a photograph behind the glass of `mirror` (the frame, with a transparent glass) and places it so that the point of interest is in the middle of the glass. Without a view, it shows `mirror-empty` (an empty mirror).
 - **`pictures.ts`** holds the data: which photograph belongs to each concern, how wide it is in the row on the home page (`CONCERN`), and what the mirror shows on each procedure page (`VIEW`: a photograph, a point on it, and how close). Intimate procedures have a general view with no close-up.
 - **`mirror.ts`** is written by `scripts/build-photos.ts`: the outline of the mirror in the opening photograph, and where the glass is in `mirror`. Do not edit it by hand.
@@ -43,7 +43,6 @@ The home page starts as the oval of the mark. `Hero` builds a CSS `clip-path` po
 - **What the mirror shows on a procedure:** set `place` in `src/content/procedures.ts`, then check its entry in `VIEW` in `src/content/pictures.ts`. Places that show the general view are right for intimate procedures.
 - **A photograph, or a new one:** put the master `.webp` in `assets-source/photos` and run `pnpm assets:photos`. A new person needs an entry in `PICTURES` and `VIEW` in `pictures.ts`. If the mirror moves in the opening photograph, the script finds it again. Its starting points for the search are in the script.
 - **The shared-link picture:** `pnpm assets:og` rebuilds `public/assets/images/og.jpg` from `hero.webp`.
-- **The image cache:** `next/image` caches by URL. After `pnpm assets:photos`, delete `.next/cache/images` and `.next/dev/cache/images`, or the old pictures stay.
 
 ## Motion
 
@@ -107,6 +106,14 @@ Nothing has been deployed.
 
 If the editions stay alive, deploy each branch as its own project or preview, and choose one for shinka.ph.
 
+## Memory
+
+The server never resizes a picture. The Next.js image optimiser does that work on the first request for every size, and the walls and portraits of this edition are large: with eight visitors it reached 749 MB, more than a 512 MB instance has, such as the small ones on Render.
+
+So every picture is prepared beforehand. `pnpm assets:images` (the clinic's photographs) and `pnpm assets:photos` (the generated ones) write one file for each width in `src/lib/image-sizes.ts`. `src/lib/image-loader.ts` points `next/image` at them. The walls go up to 3840 px, their phone crops to 1200 px, and everything else to 2000 px. After adding a picture or a width, run the command and commit the files. A test checks that every file exists and that the optimiser is off.
+
+The server needs about 110 MB at rest and stayed under 200 MB with eight visitors, measured on a Windows PC.
+
 ## Redirects
 
 | From          | To                  | Why                                 |
@@ -142,7 +149,7 @@ Run with `pnpm test`. It builds the site and serves it on port 3217. Desktop and
 
 17 December 2026. Type check, lint, formatting and production build pass. `pnpm audit --prod` reports no known vulnerabilities.
 
-Playwright: 105 passed, 5 skipped because they apply to one screen type only.
+Playwright: 106 passed, 6 skipped because they apply to one screen type only.
 
 The pages were also checked by eye from 320 to 2500 px wide, and on a phone-sized screen held sideways.
 
@@ -152,14 +159,14 @@ Lab measurements in Chrome on a desktop PC, from the local production server. "M
 
 | Page         | Largest paint, desktop | Largest paint, mobile | First view, mobile |
 | ------------ | ---------------------- | --------------------- | ------------------ |
-| Home         | 0.5 s                  | 1.1 s                 | 376 KB             |
-| Services     | 0.1 s                  | 0.8 s                 | 291 KB             |
-| About        | 0.1 s                  | 0.9 s                 | 319 KB             |
-| Consultation | 0.1 s                  | 0.8 s                 | 284 KB             |
-| Rhinoplasty  | 0.1 s                  | 0.9 s                 | 370 KB             |
-| Liposuction  | 0.1 s                  | 0.9 s                 | 358 KB             |
+| Home         | 0.7 s                  | 1.2 s                 | 365 KB             |
+| Services     | 0.1 s                  | 0.9 s                 | 293 KB             |
+| About        | 0.1 s                  | 1.5 s                 | 349 KB             |
+| Consultation | 0.1 s                  | 0.9 s                 | 290 KB             |
+| Rhinoplasty  | 0.1 s                  | 1.4 s                 | 411 KB             |
+| Liposuction  | 0.1 s                  | 1.5 s                 | 405 KB             |
 
-Layout shift stays at or below 0.0012 everywhere. Opening the menu on the slowed phone responds in 40 ms. Targets were 2.5 s, 0.1 and 200 ms. Real visitors' figures will differ, so watch them after launch.
+Layout shift stays at or below 0.0005 everywhere. Opening the menu on the slowed phone responds in 64 ms. Targets were 2.5 s, 0.1 and 200 ms. Real visitors' figures will differ, so watch them after launch.
 
 The home page holds back its first picture on purpose: the mirror opens into the room in 1.7 seconds.
 

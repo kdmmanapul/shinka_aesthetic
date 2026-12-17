@@ -42,7 +42,7 @@ Open http://localhost:3000. No environment variables are needed to start.
 | `pnpm assets:og`                                  | Rebuilds the picture shown when a link is shared, from the opening photograph                                     |
 | `pnpm assets:images`, `:fonts`, `:logo`, `:icons` | Rebuild the other prepared assets from their sources                                                              |
 
-After `pnpm assets:photos`, delete `.next/cache/images` and `.next/dev/cache/images`. `next/image` caches by URL, so old pictures stay until the cache is gone.
+Both `pnpm assets:photos` and `pnpm assets:images` write every picture in all the widths visitors need. Commit those files: the server does not resize anything itself. See [docs/technical.md](docs/technical.md#memory).
 
 ## Change the content
 

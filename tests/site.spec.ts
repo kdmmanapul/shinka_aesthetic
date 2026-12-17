@@ -115,6 +115,32 @@ test.describe('pages', () => {
   });
 });
 
+test('every picture is prepared beforehand, so the server never has to resize one', async ({
+  page,
+  request,
+}) => {
+  test.skip(test.info().project.name === 'mobile', 'Same files on every device');
+  const files = new Set<string>();
+  for (const path of [...PAGES, '/not-a-page']) {
+    await page.goto(path);
+    const sources = await page
+      .locator('img, source')
+      .evaluateAll((all) =>
+        all.flatMap((node) => [node.getAttribute('src') ?? '', node.getAttribute('srcset') ?? '']),
+      );
+    for (const source of sources)
+      for (const file of source.split(',')) if (file) files.add(file.trim().split(' ')[0]!);
+  }
+  expect(files.size).toBeGreaterThan(100);
+  for (const file of files) {
+    expect(file).toMatch(/^\/assets\/(images|photos)\/.+-\d+\.webp$/);
+    expect((await request.get(file)).status(), file).toBe(200);
+  }
+  // Resizing on request took more than 512 MB of memory, which small servers do not have.
+  const resized = await request.get('/_next/image?url=%2Fassets%2Fphotos%2Fhero.webp&w=640&q=75');
+  expect(resized.status()).toBe(404);
+});
+
 test.describe('finding a procedure', () => {
   test('the filter narrows the index and offers help when nothing matches', async ({ page }) => {
     await page.goto('/services');

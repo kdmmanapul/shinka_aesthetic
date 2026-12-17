@@ -34,7 +34,6 @@ export function Concerns() {
                   alt=""
                   fill
                   sizes={`(min-width: 900px) ${Math.round((92 * share) / TOTAL)}vw, 40vw`}
-                  quality={82}
                   style={{ objectPosition: focus }}
                 />
               </Link>

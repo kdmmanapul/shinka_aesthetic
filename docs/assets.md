@@ -80,9 +80,7 @@ Only the woman in the hero is the same person as in `front`. The people in the o
 | `front`, `profile`, `body`, `skin`, `hair`, `wellness`          | 2600        |
 | `legs`                                                          | 1728        |
 
-`public/assets/photos` is about 3 MB on disk. Visitors do not get these files as they are: `next/image` sends resized versions.
-
-`next/image` caches by URL. After `pnpm assets:photos`, delete `.next/cache/images` and `.next/dev/cache/images`, or the old pictures stay.
+Each picture in `public/assets/photos` is there once at full size and once for every width in `src/lib/image-sizes.ts`. Visitors download only the width that fits their screen.
 
 **Cost:** 53.50 credits for this edition. The 3D Edition took 51.25 and the 2D Edition 90.24, so 194.99 of the 300 allowed in total.
 

@@ -5,10 +5,14 @@
  * so that any other picture can stand behind its bronze frame, and the outline of the
  * mirror in the opening picture is measured: the home page starts as that oval.
  * The measurements are written to src/content/mirror.ts.
+ *
+ * Each picture is written once at full size and once for every width in src/lib/image-sizes.ts,
+ * which is what visitors download.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp, { type Sharp } from 'sharp';
+import { DEVICE_SIZES, IMAGE_SIZES, widest } from '../src/lib/image-sizes';
 
 const IN = path.resolve('assets-source/photos');
 const OUT = path.resolve('public/assets/photos');
@@ -129,10 +133,18 @@ const tall = ({ width, height }: Picture, left = TALL.left) => ({
 
 const save = async (image: Sharp, name: string, width: number, quality = 88) => {
   const info = await image
+    .clone()
     .resize({ width })
     .webp({ quality, alphaQuality: 95, effort: 6, smartSubsample: true })
     .toFile(path.join(OUT, `${name}.webp`));
   console.log(`${name.padEnd(14)} ${info.width}x${info.height}  ${(info.size / 1024).toFixed(0)} KB`);
+
+  for (const size of [...IMAGE_SIZES, ...DEVICE_SIZES].filter((one) => one <= widest(`${name}.webp`)))
+    await image
+      .clone()
+      .resize({ width: Math.min(size, width) })
+      .webp({ quality: 76, alphaQuality: 90, effort: 6, smartSubsample: true })
+      .toFile(path.join(OUT, `${name}-${size}.webp`));
 };
 
 await mkdir(OUT, { recursive: true });

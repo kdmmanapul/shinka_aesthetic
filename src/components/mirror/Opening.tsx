@@ -44,7 +44,6 @@ export function Opening({
               width={PICTURES[view.picture].width}
               height={PICTURES[view.picture].height}
               sizes={`(min-width: 1024px) ${Math.round(36 * view.zoom)}vw, ${Math.round(70 * view.zoom)}vw`}
-              quality={82}
               loading="eager"
               className="glass-picture"
               style={inGlass(view)}

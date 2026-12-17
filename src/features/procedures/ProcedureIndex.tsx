@@ -79,7 +79,7 @@ export function ProcedureIndex() {
               </h2>
               {CHAPTER[group.id] && !query ? (
                 <div className="photo mt-7 aspect-[4/5] w-full max-w-[17rem] max-lg:hidden">
-                  <Image src={photo(CHAPTER[group.id]!)} alt="" fill sizes="18vw" quality={82} />
+                  <Image src={photo(CHAPTER[group.id]!)} alt="" fill sizes="18vw" />
                 </div>
               ) : null}
             </div>

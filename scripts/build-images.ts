@@ -1,6 +1,9 @@
 /**
  * Turns the photographs supplied on Shinka's own websites into production files.
  *
+ * Each photograph is written once at full size and once for every width in
+ * src/lib/image-sizes.ts, which is what visitors download.
+ *
  * Only cropping, resizing and encoding happen here. Patient photographs are
  * never retouched, relit or colour matched: the crops remove the caption bar
  * that was baked into the graphic, because the site sets that text as HTML.
@@ -8,6 +11,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { DEVICE_SIZES, IMAGE_SIZES, widest } from '../src/lib/image-sizes';
 
 interface Job {
   from: string;
@@ -87,4 +91,12 @@ for (const job of JOBS) {
     .webp({ quality: 86, effort: 6 })
     .toFile(target);
   console.log(`${job.to.padEnd(34)} ${info.width}x${info.height}  ${(info.size / 1024).toFixed(0)} KB`);
+
+  for (const width of [...IMAGE_SIZES, ...DEVICE_SIZES].filter((one) => one <= widest(job.to))) {
+    await image
+      .clone()
+      .resize({ width: Math.min(width, job.width), withoutEnlargement: true })
+      .webp({ quality: 82, effort: 6 })
+      .toFile(target.replace(/\.webp$/, `-${width}.webp`));
+  }
 }

@@ -18,7 +18,7 @@ export function Sheet({
   eager?: boolean;
   alt?: string;
 }) {
-  const shared = { alt, quality: 82, ...(eager ? { fetchPriority: 'high' as const } : {}) };
+  const shared = { alt, ...(eager ? { fetchPriority: 'high' as const } : {}) };
   const wide = getImageProps({
     ...shared,
     src: `/assets/photos/${name}.webp`,
