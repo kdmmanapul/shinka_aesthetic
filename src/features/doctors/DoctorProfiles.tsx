@@ -33,6 +33,7 @@ export function DoctorProfiles({ detailed = false, after }: { detailed?: boolean
             {lead.credentials}. {lead.role}.
           </p>
           <p className="mt-5 max-w-[25em]">{lead.bio}</p>
+          <p className="mt-3 max-w-[25em]">Main area: {lead.focus.toLowerCase()}.</p>
         </div>
         <RakeReveal from="right" className="mt-6 ml-auto aspect-[2000/1700] lg:mt-0 lg:w-[68%]">
           <Image
@@ -79,6 +80,7 @@ export function DoctorProfiles({ detailed = false, after }: { detailed?: boolean
             {second.credentials}. {second.role}.
           </p>
           <p className="mt-5 max-w-[29em]">{second.bio}</p>
+          <p className="mt-3 max-w-[29em]">Main areas: {second.focus.toLowerCase()}.</p>
           {detailed ? <Facts doctor={second} /> : null}
           {after}
         </div>

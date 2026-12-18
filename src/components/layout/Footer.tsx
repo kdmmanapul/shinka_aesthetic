@@ -17,6 +17,12 @@ export function Footer({ className = '' }: { className?: string }) {
         <Link className="text-link" href="/services">
           All procedures
         </Link>
+        <Link className="text-link" href="/proof-gallery">
+          Proof gallery
+        </Link>
+        <Link className="text-link" href="/faq">
+          Questions
+        </Link>
         <Link className="text-link" href="/about-us">
           About
         </Link>

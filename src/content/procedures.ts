@@ -39,6 +39,22 @@ export interface Procedure {
   place: Place;
 }
 
+/** What people also call a procedure. Shown on its page, in its title and in the structured data. */
+export const OTHER_NAMES: Partial<Record<string, readonly string[]>> = {
+  blepharoplasty: ['Eyelid surgery'],
+  rhinoplasty: ['Nose job', 'Nose surgery'],
+  liposuction: ['Fat removal surgery'],
+  'tummy-tuck': ['Abdominoplasty'],
+  'breast-augmentation': ['Breast implants'],
+  'breast-lift': ['Mastopexy'],
+  facelift: ['Rhytidectomy'],
+  'brow-lift': ['Forehead lift'],
+  'ear-surgery': ['Otoplasty'],
+  'buccal-fat-removal': ['Cheek fat removal'],
+  botox: ['Botulinum toxin'],
+  'arm-tuck': ['Arm lift', 'Brachioplasty'],
+};
+
 /** Shown wherever the figure stands beside procedures. */
 export const FIGURE_NOTE = 'The figure is an illustration, not a patient.';
 

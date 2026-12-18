@@ -29,7 +29,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createDepthMaterial, createFigureMaterial, MIST_FRAGMENT, ROOM_FRAGMENT, shared } from './materials';
 import { createStand } from './stand';
-import { type FigureState, PORTRAIT } from './state';
+import { type FigureState, NECK_CUT, PORTRAIT } from './state';
 
 const MODELS = '/assets/models';
 const RADIANS = Math.PI / 180;
@@ -77,6 +77,7 @@ export class FigureRenderer {
   private readonly mist: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly stand = createStand();
   private readonly shadowPlane: Mesh;
+  private head: Mesh | null = null;
   private body: Mesh | null = null;
   private lit = '';
   private readonly photo: { width: number; height: number };
@@ -190,7 +191,7 @@ export class FigureRenderer {
     photo.minFilter = LinearMipmapLinearFilter;
     photo.needsUpdate = true;
     const renderer = new FigureRenderer(gl, photo);
-    renderer.dress(model, 'head');
+    renderer.head = renderer.dress(model, 'head');
     await gl.compileAsync(renderer.scene, renderer.camera);
     return renderer;
   }
@@ -226,10 +227,17 @@ export class FigureRenderer {
       const source = mesh.material as MeshStandardMaterial;
       const uniforms = { uLocal: { value: mesh.matrixWorld.clone() }, uTurn: this.turn };
       const anisotropy = Math.min(8, this.gl.capabilities.getMaxAnisotropy());
-      for (const map of [source.map!, source.normalMap!]) map.anisotropy = anisotropy;
+      for (const map of [source.map, source.normalMap, source.emissiveMap]) {
+        if (map) map.anisotropy = anisotropy;
+      }
       mesh.material = createFigureMaterial(
         part,
-        { color: source.map!, normal: source.normalMap!, surface: source.roughnessMap! },
+        {
+          color: source.map!,
+          normal: source.normalMap!,
+          surface: source.roughnessMap!,
+          face: source.emissiveMap,
+        },
         uniforms,
       );
       mesh.customDepthMaterial = createDepthMaterial(part, uniforms);
@@ -344,7 +352,7 @@ export class FigureRenderer {
     const [hit] = ray.intersectObject(this.figure, true).filter(({ object, point }) => {
       if (object === this.body || this.stand.getObjectById(object.id)) return shared.uBody.value > 0.5;
       if (object === this.shadowPlane) return false;
-      return shared.uBody.value < 0.5 || this.figure.worldToLocal(point.clone()).y > 1.6;
+      return shared.uBody.value < 0.5 || this.figure.worldToLocal(point.clone()).y > NECK_CUT;
     });
     if (!hit) return null;
     const { x: a, y: b, z: c } = this.figure.worldToLocal(hit.point.clone());

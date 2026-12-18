@@ -289,10 +289,10 @@ html[data-figure='on'] .figure-still {
   transform: scaleY(-1);
 }
 
-/* Continues the seamless backdrop of Dr. Hermoso's portrait across the page. */
+/* Continues the seamless blue backdrop of Dr. Hermoso's portrait across the page. */
 .studio {
-  --backdrop: linear-gradient(#f8f4ec, #eeebe3 35%, #eae6de 53%, #e3e0d5 82%, #dfdcd5);
-  background: #f8f4ec;
+  --backdrop: linear-gradient(#9fbbd6, #9bb9d3 12%, #9bb9d3 25%, #a0bbd6 50%, #a0bcd7 75%, #9cb7d3);
+  background: #a4c0d9;
 }
 .studio [data-stroke] {
   background: var(--backdrop) 0 calc(var(--stroke) * 100%) / 100% 900%;
@@ -354,6 +354,31 @@ html[data-figure='on'] .figure-still {
 }
 [data-header-tone='dark'] .header-mark {
   color: #d9b27a;
+}
+
+.booking-bar {
+  position: fixed;
+  z-index: 35;
+  inset: auto 0 0;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem clamp(1.25rem, 4.2vw, 5rem) calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--color-gofun);
+  border-top: 1px solid color-mix(in srgb, var(--color-sumi) 16%, transparent);
+  transition: transform 0.6s var(--ease-settle);
+}
+.booking-bar .button {
+  min-height: 3rem;
+  padding-inline: 1.1rem;
+}
+.booking-bar:not([data-place='away']) {
+  transform: translateY(105%);
+}
+/* A phone held sideways has no height to spare. */
+@media (min-width: 1024px), (max-height: 480px) {
+  .booking-bar {
+    display: none;
+  }
 }
 
 .nav-link,
@@ -611,12 +636,75 @@ html[data-figure='on'] .figure-still {
   }
 }
 
+/* ---------- proof gallery ---------- */
+
+.proof-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-sumi);
+  background: var(--color-gofun);
+}
+
+/* ---------- questions ---------- */
+
+.questions details {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  interpolate-size: allow-keywords;
+}
+.questions details:last-child {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.questions summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.1rem;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+/* Three strokes of the rake that close into one when the answer is open. */
+.questions summary::after {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 9px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 100% 1px,
+    linear-gradient(currentColor, currentColor) 0 4px / 100% 1px,
+    linear-gradient(currentColor, currentColor) 0 8px / 100% 1px;
+  background-repeat: no-repeat;
+  transition: background-position 0.5s var(--ease-settle);
+}
+.questions [open] summary::after {
+  background-position:
+    0 4px,
+    0 4px,
+    0 4px;
+}
+.questions details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.5s var(--ease-settle),
+    content-visibility 0.5s allow-discrete;
+}
+.questions details[open]::details-content {
+  height: auto;
+}
+
 /* ---------- concern tabs ---------- */
 
 .concern-tab {
   position: relative;
   min-height: 2.75rem;
-  color: color-mix(in srgb, var(--color-sumi) 62%, transparent);
+  color: color-mix(in srgb, var(--color-sumi) 68%, transparent);
   transition: color 0.4s var(--ease-settle);
 }
 .concern-tab::after {
@@ -632,10 +720,10 @@ html[data-figure='on'] .figure-still {
 .concern-tab:hover {
   color: var(--color-sumi);
 }
-.concern-tab[aria-selected='true'] {
+.concern-tab:is([aria-selected='true'], [aria-pressed='true']) {
   color: var(--color-sumi);
 }
-.concern-tab[aria-selected='true']::after {
+.concern-tab:is([aria-selected='true'], [aria-pressed='true'])::after {
   transform: scaleX(1);
   transform-origin: left;
 }

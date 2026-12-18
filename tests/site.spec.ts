@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { procedures } from '../src/content/procedures';
 
-const PAGES = ['/', '/services', '/about-us', '/consultation', '/procedures/rhinoplasty'];
+const PAGES = [
+  '/',
+  '/services',
+  '/about-us',
+  '/consultation',
+  '/procedures/rhinoplasty',
+  '/proof-gallery',
+  '/faq',
+];
 
 test.describe('addresses', () => {
   test('every procedure page answers with its own heading, title and canonical', async ({ request }) => {
@@ -37,7 +45,7 @@ test.describe('addresses', () => {
 
   test('the sitemap lists every page and robots.txt points to it', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap.match(/<loc>/g)).toHaveLength(4 + procedures.length);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(6 + procedures.length);
     expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml');
   });
 
@@ -73,7 +81,10 @@ test.describe('pages', () => {
       );
       await page.goto(path);
       const stage = path === '/' || path.startsWith('/procedures') ? 'data-figure' : 'data-sand';
-      await expect(page.locator('html')).toHaveAttribute(stage, /on|off/, { timeout: 20_000 });
+      // The proof gallery is plain paper, with no scene behind it.
+      if (path !== '/proof-gallery') {
+        await expect(page.locator('html')).toHaveAttribute(stage, /on|off/, { timeout: 20_000 });
+      }
       await expect(page.locator('h1')).toHaveCount(1);
       for (const width of [320, test.info().project.name === 'mobile' ? 390 : 1024]) {
         await page.setViewportSize({ width, height: 800 });
@@ -89,7 +100,12 @@ test.describe('pages', () => {
   test('structured data is valid JSON and names the clinic, its hours and its address', async ({ page }) => {
     await page.goto('/');
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-    const clinic = blocks.map((block) => JSON.parse(block)).find((data) => data['@type'] === 'MedicalClinic');
+    const clinic = blocks
+      .flatMap((block) => {
+        const data = JSON.parse(block);
+        return data['@graph'] ?? [data];
+      })
+      .find((data) => data['@type'] === 'MedicalClinic');
     expect(clinic.openingHoursSpecification).toMatchObject({ opens: '09:00', closes: '18:00' });
     expect(clinic.openingHoursSpecification.dayOfWeek).not.toContain('Sunday');
     expect(clinic.address.streetAddress).toContain('5201 Luz Drive');
@@ -189,15 +205,21 @@ test.describe('header', () => {
     await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden();
   });
 
-  test('sound is off until asked for', async ({ page }) => {
+  test('music is off, and not downloaded, until asked for', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/assets/audio/')) asked.push(request.url());
+    });
     if (test.info().project.name === 'mobile') {
       await page.goto('/');
       await page.getByRole('button', { name: 'Menu' }).click();
     } else await page.goto('/');
-    const sound = page.getByRole('button', { name: /^Sound/ }).locator('visible=true');
+    const sound = page.getByRole('button', { name: 'Music' }).locator('visible=true');
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    expect(asked).toEqual([]);
     await sound.click();
     await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => asked.length).toBe(1);
     await sound.click();
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
   });

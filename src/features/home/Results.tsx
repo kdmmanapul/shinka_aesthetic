@@ -25,7 +25,7 @@ export function Results() {
     <section
       id="results"
       data-tone="light"
-      className="ground scroll-mt-0 gutter pt-24 pb-40 [--ground:var(--color-suna)] lg:pt-32 lg:pb-64"
+      className="ground scroll-mt-0 gutter pt-24 pb-28 [--ground:var(--color-suna)] lg:pt-32 lg:pb-44"
     >
       <div className="ground-edge" aria-hidden="true" />
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">

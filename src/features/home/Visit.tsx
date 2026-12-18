@@ -22,7 +22,7 @@ export function Visit() {
           <Link href="/consultation" className="button mt-8">
             Book a consultation
           </Link>
-          <ContactList className="mt-12 sm:grid-cols-2 lg:mt-16" />
+          <ContactList brief className="mt-12 sm:grid-cols-2 lg:mt-16" />
         </Clearing>
         <Clearing>
           <Footer />

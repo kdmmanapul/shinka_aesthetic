@@ -1,20 +1,41 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ContactList } from '@/components/ContactList';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/layout/Footer';
 import { LineReveal } from '@/components/motion/LineReveal';
+import { RakeReveal } from '@/components/motion/RakeReveal';
 import { manifesto } from '@/content/philosophy';
 import { Clearing, HoldScene, SandSection } from '@/experience/sand/SandSection';
 import { DoctorProfiles } from '@/features/doctors/DoctorProfiles';
+import { pageMetadata } from '@/lib/metadata';
 import { doctorsSchema } from '@/lib/schema';
 
-export const metadata: Metadata = {
-  title: 'About the Clinic and Our Doctors',
+export const metadata: Metadata = pageMetadata({
+  title: 'Our Doctors and Clinic in Aseana City',
   description:
-    'SHINKA approaches cosmetic surgery and aesthetic medicine with precision and purpose. Meet Dr. John Christian Hermoso and Dr. Kristina Joy Caras.',
-  alternates: { canonical: '/about-us' },
-};
+    'Meet Dr. John Christian Hermoso and Dr. Kristina Joy Caras, and see how SHINKA approaches cosmetic surgery and aesthetic medicine in Aseana City, Parañaque.',
+  path: '/about-us',
+});
+
+/** Photographs of the clinic itself, as the clinic supplied them. */
+const ROOMS = [
+  {
+    src: '/assets/images/clinic/facade.webp',
+    alt: 'The front of the Shinka clinic: tall dark-framed windows with a lit Shinka sign.',
+    caption: 'Our front on the ground floor of MidPark Towers',
+    frame: 'aspect-square object-left',
+    sizes: '(min-width: 1024px) 60vw, 138vw',
+  },
+  {
+    src: '/assets/images/clinic/treatment-room.webp',
+    alt: 'A treatment room at Shinka with a white treatment chair, oak panels and a laser machine.',
+    caption: 'One of our treatment rooms',
+    frame: 'aspect-[3/2] lg:aspect-[1.42]',
+    sizes: '(min-width: 1024px) 58vw, 92vw',
+  },
+] as const;
 
 export default function AboutPage() {
   return (
@@ -70,6 +91,33 @@ export default function AboutPage() {
         aria-label="Our doctors"
       >
         <DoctorProfiles detailed />
+      </section>
+
+      <section
+        data-tone="light"
+        className="ground gutter pt-8 pb-40 [--ground:var(--color-gofun)] lg:pt-12 lg:pb-64"
+        aria-labelledby="clinic"
+      >
+        <h2 id="clinic" className="font-mincho text-title">
+          Our clinic
+        </h2>
+        <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[1fr_1.42fr]">
+          {ROOMS.map(({ src, alt, caption, frame, sizes }, index) => (
+            <figure key={src}>
+              <RakeReveal from={index ? 'right' : 'left'}>
+                <Image
+                  src={src}
+                  alt={alt}
+                  width={2000}
+                  height={1333}
+                  sizes={sizes}
+                  className={`w-full object-cover ${frame}`}
+                />
+              </RakeReveal>
+              <figcaption className="mt-3 text-nibi">{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       <section

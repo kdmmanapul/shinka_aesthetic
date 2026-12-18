@@ -14,6 +14,10 @@ export const clinic = {
     country: 'Philippines',
     countryCode: 'PH',
   },
+  landmark: 'Beside Metrobank',
+  parking: 'Paid parking at Parqal Mall and MidPark Towers',
+  /** The pin of the clinic's own Google Maps listing. */
+  geo: { latitude: 14.5261852, longitude: 120.9893355 },
   /** Confirmed by the client on 17 December 2026. The two previous websites disagreed. */
   hours: {
     display: 'Monday to Saturday, 9 AM to 6 PM',
@@ -25,7 +29,7 @@ export const clinic = {
   },
   payments: ['Cash', 'Bank transfer', 'GCash', 'Card', 'PayPal'],
   links: {
-    map: 'https://www.google.com/maps/search/?api=1&query=MidPark+Howell+Tower+Aseana+City+Paranaque',
+    map: 'https://maps.app.goo.gl/CGVGcfy7g4LZzCS37',
     whatsapp: 'https://wa.me/639606496914',
     messenger: 'https://m.me/61585568500371',
     facebook: 'https://www.facebook.com/profile.php?id=61585568500371',
@@ -33,3 +37,6 @@ export const clinic = {
     tiktok: 'https://www.tiktok.com/@shinkaclinicph',
   },
 } as const;
+
+/** Date the page content was last reviewed. Update when copy changes. */
+export const CONTENT_DATE = '2026-12-18';

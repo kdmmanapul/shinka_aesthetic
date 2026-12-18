@@ -52,8 +52,6 @@ class SandDirector {
   private scroll = -1;
   private skip = false;
 
-  /** Called with 0..1 as the visitor rakes, so sound can follow the hand. */
-  onRake: ((speed: number) => void) | null = null;
   /** Called once, after the first frame is on the canvas. */
   onReady: (() => void) | null = null;
 
@@ -260,7 +258,6 @@ class SandDirector {
     if (length < 0.012) return;
     renderer.rake(last, next, state);
     this.lastPoint = next;
-    this.onRake?.(Math.min(1, length * 6));
   }
 
   private watchSpeed(delta: number) {

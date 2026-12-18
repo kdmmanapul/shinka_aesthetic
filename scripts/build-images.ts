@@ -5,10 +5,12 @@
  * src/lib/image-sizes.ts, which is what visitors download.
  *
  * Only cropping, resizing and encoding happen here. Patient photographs are
- * never retouched, relit or colour matched: the crops remove the caption bar
- * that was baked into the graphic, because the site sets that text as HTML.
+ * never retouched, relit or colour matched. The crops remove the captions that
+ * were baked into the clinic's cards, because the site sets that text as HTML.
+ * Where a card showed a patient's eyes beside a nose, they were blurred before
+ * the photograph was added to assets-source.
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { DEVICE_SIZES, IMAGE_SIZES } from '../src/lib/image-sizes';
@@ -25,10 +27,9 @@ const OUT = path.resolve('public/assets/images');
 
 const JOBS: Job[] = [
   {
-    from: 'dr-hermoso.png',
+    from: 'dr-hermoso-portrait.jpg',
     to: 'doctors/hermoso.webp',
     width: 2000,
-    crop: { left: 0, top: 0, width: 4419, height: 4499 },
   },
   { from: 'dr-caras.png', to: 'doctors/caras.webp', width: 852 },
   {
@@ -49,6 +50,9 @@ const JOBS: Job[] = [
     width: 2000,
     crop: { left: 0, top: 0, width: 3375, height: 2022 },
   },
+  { from: 'clinic-reception.jpg', to: 'clinic/reception.webp', width: 2000 },
+  { from: 'clinic-facade.jpg', to: 'clinic/facade.webp', width: 2000 },
+  { from: 'clinic-treatment-room.jpg', to: 'clinic/treatment-room.webp', width: 2000 },
   {
     from: 'product-juvelook.jpg',
     to: 'products/juvelook.webp',
@@ -100,3 +104,28 @@ for (const job of JOBS) {
       .toFile(target.replace(/\.webp$/, `-${width}.webp`));
   }
 }
+
+/**
+ * Before and after photographs. The clinic's cards are small, so each half is
+ * written once, at the size it has on the card, and never enlarged.
+ */
+const PROOF = path.join(OUT, 'proof');
+await mkdir(PROOF, { recursive: true });
+const halves = (await readdir(path.join(IN, 'proof')))
+  .filter((name) => name.endsWith('.png'))
+  .map((name) => ({ name: name.replace('.png', ''), image: sharp(path.join(IN, 'proof', name)) }));
+for (const [half, left] of [
+  ['before', 0],
+  ['after', 1749],
+] as const) {
+  halves.push({
+    name: `weight-loss-front-${half}`,
+    image: sharp(path.join(IN, 'result-weight-loss.png'))
+      .extract({ left, top: 0, width: 1626, height: 2022 })
+      .resize({ width: 526, height: 654 }),
+  });
+}
+for (const { name, image } of halves) {
+  await image.webp({ quality: 86, effort: 6 }).toFile(path.join(PROOF, `${name}.webp`));
+}
+console.log(`proof/ ${halves.length} photographs`);

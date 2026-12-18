@@ -43,7 +43,20 @@ export interface FigureState {
 }
 
 /** Height at which the portrait ends and the body begins. Set in scripts/build-figure.ts. */
-export const NECK_CUT = 1.6;
+export const NECK_CUT = 1.611;
+
+/**
+ * The picture of her face, laid over the head from the front: the square of the figure it
+ * covers, its size in pixels, and how far the surface must look to the front to carry it.
+ */
+export const FACE = {
+  left: -0.108,
+  top: 1.829,
+  span: 0.216,
+  size: 1536,
+  turn: [0.3, 0.62],
+  nostrils: [1.688, 1.701],
+} as const;
 
 /** Windows narrower than this, as width over height, use the portrait views. */
 export const PORTRAIT = 0.86;

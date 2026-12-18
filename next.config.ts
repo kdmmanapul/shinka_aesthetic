@@ -18,6 +18,14 @@ const config: NextConfig = {
       { source: '/doctors', destination: '/about-us#doctors', permanent: true },
       { source: '/procedures', destination: '/services', permanent: true },
       { source: '/book', destination: '/consultation', permanent: true },
+      { source: '/contact', destination: '/consultation', permanent: true },
+      { source: '/treatments', destination: '/services', permanent: true },
+      { source: '/faqs', destination: '/faq', permanent: true },
+      ...['/gallery', '/before-and-after', '/before-after', '/results', '/proof'].map((source) => ({
+        source,
+        destination: '/proof-gallery',
+        permanent: true,
+      })),
     ];
   },
   async headers() {

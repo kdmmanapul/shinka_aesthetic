@@ -4,12 +4,13 @@ import { LineReveal } from '@/components/motion/LineReveal';
 import { procedures } from '@/content/procedures';
 import { Clearing, HoldScene, SandSection } from '@/experience/sand/SandSection';
 import { ProcedureIndex } from '@/features/procedures/ProcedureIndex';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Procedures and Treatments',
-  description: `All ${procedures.length} cosmetic surgery, skin, body, hair and wellness procedures offered at SHINKA in Parañaque, with typical downtime for each.`,
-  alternates: { canonical: '/services' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Procedures and Treatments in Parañaque',
+  description: `All ${procedures.length} cosmetic surgery, skin, body, hair and wellness procedures at SHINKA in Aseana City, Parañaque, with typical downtime for each.`,
+  path: '/services',
+});
 
 export default function ServicesPage() {
   return (

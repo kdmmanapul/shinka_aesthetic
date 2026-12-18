@@ -1,8 +1,8 @@
 import { clinic } from '@/content/clinic';
 import { OpenNow } from './layout/OpenNow';
 
-/** Address, hours and every channel the clinic answers. */
-export function ContactList({ className = '' }: { className?: string }) {
+/** Address, hours and every channel the clinic answers. `brief` leaves out how to find and park. */
+export function ContactList({ className = '', brief = false }: { className?: string; brief?: boolean }) {
   const { address, hours, links, phone, email } = clinic;
   return (
     <dl className={`grid gap-x-10 gap-y-7 ${className}`}>
@@ -15,7 +15,14 @@ export function ContactList({ className = '' }: { className?: string }) {
             {address.street}
             <br />
             {address.district}, {address.city}
+            {!brief && (
+              <>
+                <br />
+                {clinic.landmark}
+              </>
+            )}
           </address>
+          {!brief && <p>{clinic.parking}</p>}
           <a className="text-link" href={links.map} target="_blank" rel="noreferrer">
             Open in Google Maps
           </a>

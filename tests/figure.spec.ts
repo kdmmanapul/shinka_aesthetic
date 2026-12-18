@@ -112,7 +112,8 @@ test('she is whole wherever the visitor stops scrolling', async ({ page }) => {
       scrollTo(0, scrollY + top - by);
     }, short);
     await page.waitForTimeout(3000);
-    expect(await specks(page), `${short} px before the tabs`).toBeLessThan(clean + 0.0005);
+    // Lashes, seams and fingers add up to 0.0006. A crossfade on its way measures 0.003 to 0.1.
+    expect(await specks(page), `${short} px before the tabs`).toBeLessThan(clean + 0.001);
   }
 });
 

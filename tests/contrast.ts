@@ -37,8 +37,9 @@ async function contrastOnScene(page: Page, element: Locator) {
     height: box.height,
   };
   const hide = await page.addStyleTag({
+    // The booking bar lies over whatever scrolls beneath it, so it is not what the type stands on.
     content:
-      'main * { transition: none !important; color: transparent !important; text-decoration-color: transparent !important }',
+      '.booking-bar { display: none !important } main * { transition: none !important; color: transparent !important; text-decoration-color: transparent !important }',
   });
   const shot = await page.screenshot({ clip });
   await hide.evaluate((style) => (style as HTMLElement).remove());

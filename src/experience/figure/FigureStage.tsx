@@ -40,12 +40,13 @@ export function FigureStage() {
       }
       figure.onReady = () => {
         root.dataset.figure = 'on';
-        if (!renderer.complete) {
-          renderer
-            .loadBody()
-            .then(() => figure.complete())
-            .catch(() => undefined); // The portrait stays.
-        }
+        const finish = async () => {
+          if (!renderer.complete) {
+            await renderer.loadBody();
+            figure.complete();
+          }
+        };
+        finish().catch(() => undefined); // What already stands stays.
       };
       figure.attach(canvas, renderer, reduced.matches);
       // Lets scripts/capture-stills.ts pose the figure. Removed from production builds.

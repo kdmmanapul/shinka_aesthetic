@@ -6,19 +6,17 @@ import { JsonLd } from '@/components/JsonLd';
 import { clinic } from '@/content/clinic';
 import { FigureStage } from '@/experience/figure/FigureStage';
 import { SandStage } from '@/experience/sand/SandStage';
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/metadata';
 import { clinicSchema } from '@/lib/schema';
 import './globals.css';
-
-const description =
-  'Natural-looking cosmetic surgery and aesthetic treatments, planned around you. Visit SHINKA in Aseana City, Parañaque, or request a private consultation.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(clinic.url),
   title: {
-    default: 'SHINKA | Cosmetic Surgery and Aesthetic Medicine in Parañaque',
+    default: SITE_TITLE,
     template: '%s | SHINKA',
   },
-  description,
+  description: SITE_DESCRIPTION,
   openGraph: {
     type: 'website',
     siteName: clinic.legalLine,
@@ -28,7 +26,7 @@ export const metadata: Metadata = {
         url: '/assets/images/og.jpg',
         width: 1200,
         height: 630,
-        alt: 'A sculpted figure with closed eyes in soft window light, with the SHINKA mark.',
+        alt: 'An illustrated woman in a bright room, beside the words “We don’t change who you are.”',
       },
     ],
   },

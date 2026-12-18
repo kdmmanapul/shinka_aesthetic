@@ -6,12 +6,13 @@ import { clinic } from '@/content/clinic';
 import { Clearing, HoldScene, SandSection } from '@/experience/sand/SandSection';
 import { canDeliver } from '@/features/consultation/deliver';
 import { InquiryForm } from '@/features/consultation/InquiryForm';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Book a Consultation',
-  description: `Request a private consultation at SHINKA in Aseana City, Parañaque. Open ${clinic.hours.display}. Call ${clinic.phone.display}, or message us on WhatsApp or Messenger.`,
-  alternates: { canonical: '/consultation' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Book a Consultation in Aseana City, Parañaque',
+  description: `Request a private consultation at SHINKA in Aseana City, Parañaque. Open ${clinic.hours.display}. Call ${clinic.phone.display} or message us on WhatsApp.`,
+  path: '/consultation',
+});
 
 export default function ConsultationPage() {
   return (

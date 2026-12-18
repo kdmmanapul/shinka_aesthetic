@@ -1,6 +1,15 @@
 'use client';
 
-import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { GmailIcon, MessengerIcon, WhatsAppIcon } from '@/components/ChannelIcons';
 import { clinic } from '@/content/clinic';
 import { getProcedure, groups, proceduresIn } from '@/content/procedures';
 import { type InquiryState, requestConsultation } from './actions';
@@ -212,7 +221,7 @@ export function InquiryForm({ delivers }: { delivers: boolean }) {
             {delivers ? (pending ? 'Sending' : 'Send request') : pending ? 'Preparing' : 'Prepare my request'}
           </button>
           {delivers ? null : (
-            <p className="mt-4 text-nibi">You’ll review it, then send it by WhatsApp or email.</p>
+            <p className="mt-4 text-nibi">You’ll review it, then send it by WhatsApp, Messenger or email.</p>
           )}
         </div>
       </form>
@@ -220,48 +229,85 @@ export function InquiryForm({ delivers }: { delivers: boolean }) {
   );
 }
 
+/** A mouse means a computer, where Gmail opens in the browser. A phone hands email to its own app. */
+const subscribeToNothing = () => () => {};
+const readDevice = () =>
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 'computer' : 'phone';
+
+/** Longer links are cut off by some browsers and apps. The message is copied as well, so none is lost. */
+const LONGEST_LINK = 2000;
+
 function Handoff({ message, failed, onEdit }: { message: string; failed: boolean; onEdit: () => void }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
+  // Null without JavaScript, when nothing can be copied for the visitor.
+  const device = useSyncExternalStore(subscribeToNothing, readDevice, () => null);
+
+  const text = encodeURIComponent(message);
+  const subject = encodeURIComponent('Consultation request');
+  const mail = `mailto:${clinic.email}?subject=${subject}&body=${text}`;
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${clinic.email}&su=${subject}&body=${text}`;
+
   return (
     <>
       <p className="mt-5 max-w-[30em] text-lead">
         {failed ? 'We could not send this from here. ' : ''}Your message is ready but has not been sent yet.
         Choose how to send it to the clinic.
       </p>
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
         <a
-          className="button"
+          className="button gap-3"
           target="_blank"
           rel="noreferrer"
-          href={`${clinic.links.whatsapp}?text=${encodeURIComponent(message)}`}
+          href={`${clinic.links.whatsapp}?text=${text}`}
         >
+          <WhatsAppIcon className="size-5 shrink-0" />
           Send by WhatsApp
         </a>
         <a
-          className="button button-quiet"
-          href={`mailto:${clinic.email}?subject=${encodeURIComponent('Consultation request')}&body=${encodeURIComponent(message)}`}
-        >
-          Send by email
-        </a>
-      </div>
-      <p className="mt-6">
-        On Messenger,{' '}
-        <button
-          type="button"
-          className="text-link"
+          className="button button-quiet gap-3"
+          target="_blank"
+          rel="noreferrer"
+          href={`${clinic.links.messenger}${text.length < LONGEST_LINK ? `?text=${text}` : ''}`}
           onClick={async () => {
-            await navigator.clipboard.writeText(message);
-            setCopied(true);
+            try {
+              await navigator.clipboard.writeText(message);
+              setCopied('yes');
+            } catch {
+              setCopied('no');
+            }
           }}
         >
-          copy the message
-        </button>{' '}
-        and{' '}
-        <a className="text-link" href={clinic.links.messenger} target="_blank" rel="noreferrer">
-          open the chat
+          <MessengerIcon className="size-5 shrink-0" />
+          Send by Messenger
         </a>
-        . <span role="status">{copied ? 'Copied.' : ''}</span>
+        {device === 'computer' ? (
+          <a className="button button-quiet gap-3" target="_blank" rel="noreferrer" href={gmail}>
+            <GmailIcon className="w-5 shrink-0" />
+            Send by Gmail
+          </a>
+        ) : (
+          <a className="button button-quiet gap-3" href={mail}>
+            <GmailIcon className="w-5 shrink-0" />
+            Send by email
+          </a>
+        )}
+      </div>
+      <p className="mt-6" role="status">
+        {copied === 'yes'
+          ? 'Your message is copied. If the Messenger chat is empty, paste it there.'
+          : copied === 'no' || !device
+            ? 'For Messenger, copy your message from below and paste it into the chat.'
+            : 'The Messenger button also copies your message, so you can paste it if the chat is empty.'}
       </p>
+      {device === 'computer' ? (
+        <p className="mt-2">
+          Not on Gmail?{' '}
+          <a className="text-link" href={mail}>
+            Use your own email app
+          </a>
+          .
+        </p>
+      ) : null}
       <blockquote className="mt-10 border-t border-sumi/25 pt-6 whitespace-pre-line">{message}</blockquote>
       <button type="button" className="text-link mt-6 min-h-11" onClick={onEdit}>
         Change the details

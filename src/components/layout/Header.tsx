@@ -11,6 +11,7 @@ import { Mark, Wordmark } from './Logo';
 const LINKS = [
   { href: '/services', label: 'Procedures' },
   { href: '/#results', label: 'Results' },
+  { href: '/proof-gallery', label: 'Proof gallery' },
   { href: '/about-us', label: 'About and doctors' },
   { href: '/#visit', label: 'Visit' },
 ] as const;
@@ -51,79 +52,98 @@ export function Header() {
     menu.current?.close();
   }, [pathname]);
 
+  // From a procedure page, the form opens with that procedure already chosen.
+  const procedure = /^\/procedures\/([^/]+)/.exec(pathname)?.[1];
+  const book = { pathname: '/consultation', query: procedure ? { procedure } : {} } as const;
+
   return (
-    <header data-header-tone={tone} data-place={place} className="site-header">
-      <Link href="/" className="flex items-center gap-3 sm:gap-4" aria-label="SHINKA, home">
-        <Mark className="header-mark h-11 w-auto sm:h-12" />
-        <Wordmark className="h-[13px] w-auto sm:h-[15px]" />
-      </Link>
-
-      <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
-        {LINKS.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            className="nav-link"
-            aria-current={pathname === href ? 'page' : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-        <SoundToggle />
-        <Link href="/consultation" className="button button-small">
-          Book a consultation
+    <>
+      <header data-header-tone={tone} data-place={place} className="site-header">
+        <Link href="/" className="flex items-center gap-3 sm:gap-4" aria-label="SHINKA, home">
+          <Mark className="header-mark h-11 w-auto sm:h-12" />
+          <Wordmark className="h-[13px] w-auto sm:h-[15px]" />
         </Link>
-      </nav>
 
-      <div className="flex items-center gap-1 lg:hidden">
-        <Link href="/consultation" className="button button-small">
-          Book
-        </Link>
-        <button
-          type="button"
-          className="menu-button"
-          aria-haspopup="dialog"
-          onClick={() => menu.current?.showModal()}
-        >
-          Menu
-        </button>
-      </div>
-
-      <dialog ref={menu} className="menu" aria-label="Menu" data-lenis-prevent>
-        <div className="flex min-h-full flex-col justify-between gap-10 px-5 py-4 sm:px-8">
-          <div className="flex items-center justify-between">
-            <Mark className="h-11 w-auto text-kincha" />
-            <button type="button" className="menu-button" onClick={close}>
-              Close
-            </button>
-          </div>
-          <nav aria-label="Menu" className="flex flex-col">
-            {LINKS.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={close}
-                className="border-b border-sumi/15 py-4 font-mincho text-[2.1rem] leading-tight"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="space-y-6 pb-4">
-            <SoundToggle />
-            <Link href="/consultation" onClick={close} className="button w-full">
-              Book a consultation
+        <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
+          {LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="nav-link"
+              aria-current={pathname === href ? 'page' : undefined}
+            >
+              {label}
             </Link>
-            <p className="leading-relaxed text-nibi">
-              {clinic.hours.display}
-              <br />
-              <a className="text-link" href={`tel:${clinic.phone.e164}`}>
-                {clinic.phone.display}
-              </a>
-            </p>
-          </div>
+          ))}
+          <SoundToggle />
+          <Link href={book} className="button button-small">
+            <span>
+              Book<span className="hidden xl:inline"> a consultation</span>
+            </span>
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-1 lg:hidden">
+          <Link href={book} className="button button-small">
+            Book
+          </Link>
+          <button
+            type="button"
+            className="menu-button"
+            aria-haspopup="dialog"
+            onClick={() => menu.current?.showModal()}
+          >
+            Menu
+          </button>
         </div>
-      </dialog>
-    </header>
+
+        <dialog ref={menu} className="menu" aria-label="Menu" data-lenis-prevent>
+          <div className="flex min-h-full flex-col justify-between gap-10 px-5 py-4 sm:px-8">
+            <div className="flex items-center justify-between">
+              <Mark className="h-11 w-auto text-kincha" />
+              <button type="button" className="menu-button" onClick={close}>
+                Close
+              </button>
+            </div>
+            <nav aria-label="Menu" className="flex flex-col">
+              {LINKS.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={close}
+                  className="border-b border-sumi/15 py-4 font-mincho text-[2.1rem] leading-tight"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="space-y-6 pb-4">
+              <SoundToggle />
+              <Link href={book} onClick={close} className="button w-full">
+                Book a consultation
+              </Link>
+              <p className="leading-relaxed text-nibi">
+                {clinic.hours.display}
+                <br />
+                <a className="text-link" href={`tel:${clinic.phone.e164}`}>
+                  {clinic.phone.display}
+                </a>
+              </p>
+            </div>
+          </div>
+        </dialog>
+      </header>
+      {/* On a phone, booking stays in reach while the header is away. */}
+      {pathname === '/consultation' ? null : (
+        <div className="booking-bar" data-place={place} inert={place !== 'away'}>
+          <Link href={book} className="button flex-1">
+            Book a consultation
+          </Link>
+          <a href={clinic.links.whatsapp} target="_blank" rel="noreferrer" className="button button-quiet">
+            WhatsApp
+          </a>
+        </div>
+      )}
+    </>
   );
 }

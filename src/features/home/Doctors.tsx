@@ -20,7 +20,7 @@ export function Doctors() {
           </p>
         }
       />
-      <div className="gutter pb-32 lg:pb-52">
+      <div className="gutter pb-24 lg:pb-36">
         <h2 className="sr-only">How we care for you</h2>
         <ol className="grid gap-y-8 border-t border-sumi/25 pt-8 lg:grid-cols-3 lg:gap-x-12">
           {care.map(({ title, text }) => (
@@ -31,7 +31,6 @@ export function Doctors() {
           ))}
         </ol>
       </div>
-      <div className="ground-edge ground-edge-bottom" aria-hidden="true" />
     </section>
   );
 }
